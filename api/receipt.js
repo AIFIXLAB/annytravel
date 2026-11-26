@@ -9,7 +9,7 @@
 const crypto = require("crypto");
 
 const BUCKET = "receipts";
-const MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+const MODELS = [process.env.GEMINI_MODEL, "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-4-hydrogen"].filter((x, i, a) => x && a.indexOf(x) === i);
 const CATS = [
   "ตั๋วเครื่องบิน", "โรงแรม", "เดินทาง", "อาหารและเครื่องดื่ม", "ช้อปปิ้ง", "เครื่องสำอางและสกินแคร์",
   "เสื้อผ้าและเครื่องประดับ", "ของฝาก", "ค่าเข้าชมและกิจกรรม", "ซิมการ์ดและอินเทอร์เน็ต", "ประกันเดินทาง", "อื่นๆ"
@@ -167,21 +167,27 @@ async function readWithAI(images, hint) {
         `อ่านใบเสร็จนี้${images.length > 1 ? ` (ส่งมา ${images.length} ส่วนต่อเนื่องกัน)` : ""} แล้วตอบเป็น JSON ตามโครงสร้างที่กำหนด\n` +
         `ข้อมูลช่วยตัดสินวันที่: วันนี้ ${hint.today || "-"}, ทริป ${hint.start || "?"} ถึง ${hint.end || "?"}, ปลายทาง ${hint.dest || "-"}`
     });
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
-      method: "POST",
-      signal: ctrl.signal,
-      headers: { "content-type": "application/json", "x-goog-api-key": key },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM }] },
-        contents: [{ role: "user", parts }],
-        generationConfig: {
-          temperature: 0,
-          maxOutputTokens: 8192,
-          responseMimeType: "application/json",
-          responseSchema: toGem(TOOL.input_schema)
-        }
-      })
+    const payload = JSON.stringify({
+      systemInstruction: { parts: [{ text: SYSTEM }] },
+      contents: [{ role: "user", parts }],
+      generationConfig: {
+        temperature: 0,
+        maxOutputTokens: 8192,
+        responseMimeType: "application/json",
+        responseSchema: toGem(TOOL.input_schema)
+      }
     });
+    // รุ่นเก่าถูกยกเลิกบ่อย: ถ้าได้ 404 (ไม่มีรุ่นนี้) หรือ 429 (โควตารุ่นนี้หมด) ให้ลองรุ่นถัดไป
+    let r;
+    for (const m of MODELS) {
+      r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
+        method: "POST",
+        signal: ctrl.signal,
+        headers: { "content-type": "application/json", "x-goog-api-key": key },
+        body: payload
+      });
+      if (r.status !== 404 && r.status !== 429) break;
+    }
     if (!r.ok) {
       const t = await r.text().catch(() => "");
       const e = new Error(
@@ -189,6 +195,7 @@ async function readWithAI(images, hint) {
         : r.status === 403 ? "GEMINI_API_KEY ไม่มีสิทธิ์ใช้งาน หรือยังไม่เปิดใช้"
         : r.status === 429 ? "ใช้งาน AI ฟรีเกินโควตาชั่วคราว รอสักครู่แล้วลองใหม่"
         : r.status >= 500 ? "บริการ AI ไม่ว่าง ลองใหม่อีกครั้ง"
+        : r.status === 404 ? "ไม่พบรุ่น AI ที่ใช้ได้ (Google อาจเปลี่ยนชื่อรุ่น) แจ้งผู้พัฒนา"
         : "AI อ่านใบเสร็จไม่สำเร็จ (" + r.status + ")"
       );
       e.code = 502;
