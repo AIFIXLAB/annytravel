@@ -186,7 +186,7 @@ async function readWithAI(images, hint) {
         headers: { "content-type": "application/json", "x-goog-api-key": key },
         body: payload
       });
-      if (r.status !== 404 && r.status !== 429) break;
+      if (![404, 429, 500, 502, 503, 504].includes(r.status)) break;
     }
     if (!r.ok) {
       const t = await r.text().catch(() => "");
@@ -194,12 +194,13 @@ async function readWithAI(images, hint) {
         r.status === 400 && /API key/i.test(t) ? "GEMINI_API_KEY ไม่ถูกต้อง"
         : r.status === 403 ? "GEMINI_API_KEY ไม่มีสิทธิ์ใช้งาน หรือยังไม่เปิดใช้"
         : r.status === 429 ? "ใช้งาน AI ฟรีเกินโควตาชั่วคราว รอสักครู่แล้วลองใหม่"
-        : r.status >= 500 ? "บริการ AI ไม่ว่าง ลองใหม่อีกครั้ง"
+        : r.status >= 500 ? "บริการ AI ไม่ว่าง ลองใหม่อีกครั้ง (" + r.status + ")"
         : r.status === 404 ? "ไม่พบรุ่น AI ที่ใช้ได้ (Google อาจเปลี่ยนชื่อรุ่น) แจ้งผู้พัฒนา"
         : "AI อ่านใบเสร็จไม่สำเร็จ (" + r.status + ")"
       );
       e.code = 502;
       e.detail = t.slice(0, 300);
+      console.error("gemini", r.status, t.slice(0, 500));
       throw e;
     }
     const j = await r.json();
