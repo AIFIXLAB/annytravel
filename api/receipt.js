@@ -159,7 +159,7 @@ async function readWithAI(images, hint) {
     throw e;
   }
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 55000);
+  const timer = setTimeout(() => ctrl.abort(), 58000);
   try {
     const parts = images.map((im) => ({ inline_data: { mime_type: im.mime, data: im.b64 } }));
     parts.push({
@@ -179,13 +179,23 @@ async function readWithAI(images, hint) {
     });
     // รุ่นเก่าถูกยกเลิกบ่อย: ถ้าได้ 404 (ไม่มีรุ่นนี้) หรือ 429 (โควตารุ่นนี้หมด) ให้ลองรุ่นถัดไป
     let r;
+    const t0 = Date.now();
     for (const m of MODELS) {
-      r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
-        method: "POST",
-        signal: ctrl.signal,
-        headers: { "content-type": "application/json", "x-goog-api-key": key },
-        body: payload
-      });
+      if (r && Date.now() - t0 > 30000) break; // เหลือเวลาไม่พอลองรุ่นถัดไป (Vercel จำกัด 60 วินาที)
+      const c2 = new AbortController();
+      const tm = setTimeout(() => c2.abort(), Math.max(8000, Math.min(28000, 52000 - (Date.now() - t0))));
+      try {
+        r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
+          method: "POST",
+          signal: c2.signal,
+          headers: { "content-type": "application/json", "x-goog-api-key": key },
+          body: payload
+        });
+      } catch (e) {
+        if (e.name === "AbortError") { r = { ok: false, status: 504, text: async () => "" }; clearTimeout(tm); continue; } // รุ่นนี้ช้าเกิน ข้ามไปรุ่นถัดไป
+        throw e;
+      }
+      clearTimeout(tm);
       if (![404, 429, 500, 502, 503, 504].includes(r.status)) break;
     }
     if (!r.ok) {
@@ -194,7 +204,7 @@ async function readWithAI(images, hint) {
         r.status === 400 && /API key/i.test(t) ? "GEMINI_API_KEY ไม่ถูกต้อง"
         : r.status === 403 ? "GEMINI_API_KEY ไม่มีสิทธิ์ใช้งาน หรือยังไม่เปิดใช้"
         : r.status === 429 ? "ใช้งาน AI ฟรีเกินโควตาชั่วคราว รอสักครู่แล้วลองใหม่"
-        : r.status >= 500 ? "บริการ AI ไม่ว่าง ลองใหม่อีกครั้ง (" + r.status + ")"
+        : r.status >= 500 ? "บริการ AI ช้าหรือไม่ว่าง ลองใหม่อีกครั้งในอีกสักครู่ (" + r.status + ")"
         : r.status === 404 ? "ไม่พบรุ่น AI ที่ใช้ได้ (Google อาจเปลี่ยนชื่อรุ่น) แจ้งผู้พัฒนา"
         : "AI อ่านใบเสร็จไม่สำเร็จ (" + r.status + ")"
       );

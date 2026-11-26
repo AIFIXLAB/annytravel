@@ -409,7 +409,7 @@ const RCATS=["ตั๋วเครื่องบิน","โรงแรม","
  rcErr=m=>{const e=$("#rcmsg");if(e)e.textContent=m};
 let rv=null,rvIdx=-1,rvImg="",rvParts=[],rvPath="",rvHash="",rvBusy="",scanMsg="",qList=[],rvWarn=[];
 const urlC={};
-async function api(body){const r=await fetch("/api/receipt",{method:"POST",headers:{"Content-Type":"application/json","x-app-pin":sessionStorage.getItem("tripPin")||""},body:JSON.stringify(body)});let j={};try{j=await r.json()}catch(e){}if(!r.ok||j.ok===false){const e=new Error(j.error||("เซิร์ฟเวอร์ตอบกลับผิดปกติ ("+r.status+")"));e.status=r.status;throw e}return j}
+async function api(body,ms=75000){const ac=new AbortController(),tt=setTimeout(()=>ac.abort(),ms);let r;try{r=await fetch("/api/receipt",{signal:ac.signal,method:"POST",headers:{"Content-Type":"application/json","x-app-pin":sessionStorage.getItem("tripPin")||""},body:JSON.stringify(body)})}catch(e){clearTimeout(tt);throw new Error(e.name=="AbortError"?"รอนานเกินไป (เกิน "+Math.round(ms/1000)+" วินาที) ลองกดอ่านใหม่อีกครั้ง":"เชื่อมต่อเซิร์ฟเวอร์ไม่ได้")}clearTimeout(tt);let j={};try{j=await r.json()}catch(e){}if(!r.ok||j.ok===false){const e=new Error(j.error||("เซิร์ฟเวอร์ตอบกลับผิดปกติ ("+r.status+")"));e.status=r.status;throw e}return j}
 // --- IndexedDB queue ---
 const idb=()=>new Promise((ok,no)=>{const q=indexedDB.open("receiptQ",1);q.onupgradeneeded=()=>q.result.createObjectStore("q",{keyPath:"id"});q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
 async function qOp(mode,fn){const d=await idb();return new Promise((ok,no)=>{const tx=d.transaction("q",mode),r=fn(tx.objectStore("q"));tx.oncomplete=()=>ok(r.result);tx.onerror=()=>no(tx.error)})}
@@ -426,10 +426,10 @@ async function onFiles(files){const fs=[...files].filter(f=>/^image\//.test(f.ty
  for(const f of fs.slice(0,6)){try{const p=await prepFile(f);await qPut({id:uid()+Date.now().toString(36),trip:T().id,img:p.img,parts:p.parts,wr:p.wr,dim:p.dim,at:Date.now()})}catch(e){bad++;scanMsg=e.message}}
  await qLoad();if(!bad)scanMsg="";if(qList.length&&navigator.onLine!==false&&!rv)runQ(qList[0].id);else draw()}
 async function runQ(id){const q=qList.find(x=>x.id==id);if(!q)return;if(navigator.onLine===false){scanMsg="ตอนนี้ออฟไลน์ รูปถูกเก็บไว้ในคิวแล้ว จะอ่านให้เมื่อมีอินเทอร์เน็ต";draw();return}
- rvBusy=id;scanMsg="🤖 AI กำลังอ่านใบเสร็จ… (ประมาณ 10–30 วินาที)";draw();
+ rvBusy=id;const t0=Date.now(),tk=setInterval(()=>{scanMsg="🤖 AI กำลังอ่านใบเสร็จ… "+Math.round((Date.now()-t0)/1000)+" วินาที (ปกติ 10–30 วินาที)";rcErr(scanMsg)},1000);scanMsg="🤖 AI กำลังอ่านใบเสร็จ… (ปกติ 10–30 วินาที)";draw();
  try{const t=T(),hint={today:nowL().slice(0,10),start:t.start,end:t.end,dest:t.dest},r=await api({action:"scan",images:q.parts&&q.parts.length?q.parts:[q.img],hint});
-  rv=mkDraft(r.data);rvImg=q.img;rvParts=q.parts||[];rvPath="";rvHash=await sha(q.img);rvIdx=-1;rvWarn=q.wr||[];rv.qid=id;rvBusy="";scanMsg="";view="rv";scrollTo(0,0);dupCheck();draw()}
- catch(e){rvBusy="";scanMsg=(e.status?"":"เชื่อมต่อไม่ได้ — รูปยังอยู่ในคิว ลองใหม่เมื่อสัญญาณดี · ")+e.message;draw()}}
+  clearInterval(tk);rv=mkDraft(r.data);rvImg=q.img;rvParts=q.parts||[];rvPath="";rvHash=await sha(q.img);rvIdx=-1;rvWarn=q.wr||[];rv.qid=id;rvBusy="";scanMsg="";view="rv";scrollTo(0,0);dupCheck();draw()}
+ catch(e){clearInterval(tk);rvBusy="";scanMsg=(e.status?"":"รูปยังอยู่ในคิว · ")+e.message;draw()}}
 const mkDraft=d=>{const t=T(),cur=d.currency||"JPY",it=(d.items||[]).map(i=>({...i}));return{store:d.store_name_thai||d.store_name_original||"",storeOrig:d.store_name_original||"",branch:d.branch||"",country:d.country||"",date:d.date||nowL().slice(0,10),time:d.time||"",no:d.receipt_no||d.transaction_no||"",cur,items:it,total:d.total??d.amount_paid??"",paid:d.amount_paid??d.total??"",tax:d.tax_amount??"",disc:d.discount_total??"",cat:RCATS.includes(d.category)?d.category:"อื่นๆ",pay:payList().includes(d.payment_method_printed)?d.payment_method_printed:"",rt:"",thb:"",note:d.notes_thai||"",conf:d.confidence||"",isRc:d.is_receipt!==false,qn:d.quality_note||""}};
 // --- ตรวจสอบ ---
 const dr=()=>rv&&rv.items.reduce((a,i)=>a+(N(i.line_total)||N(i.quantity||1)*N(i.unit_price)),0);
