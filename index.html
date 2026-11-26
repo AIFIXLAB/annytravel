@@ -108,6 +108,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--dp);outline-off
 body.locked .app,body.locked nav{visibility:hidden}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));background:var(--dp);color:#fff;border-radius:18px;padding:8px 16px;font-weight:700;z-index:40;display:none;box-shadow:0 3px 0 #b8407a}
 .sync{font-size:12px;text-align:center;opacity:.7;margin-top:10px}
+.rcw{background:#fff3cd;border:2px solid #f3d27a;border-radius:14px;padding:8px 12px;margin:8px 0;font-size:14px;line-height:1.5}.rcimg{width:100%;max-height:420px;object-fit:contain;border-radius:14px;border:2px solid var(--pk);background:#fff;margin-top:8px;cursor:zoom-in}.fl input[type=date]{width:100%}input[type=date],input[type=time],#pnew{font:inherit;border:2.5px solid var(--pk);border-radius:16px;padding:8px 12px;background:#fff;color:var(--ink)}.hero{position:relative}
 </style>
 </head>
 <body>
@@ -257,16 +258,16 @@ function allX(){const t=T(),f=t.fl,h=t.ht,r=[],a=(g,n,y,c="THB")=>{if(N(y)>0)r.p
  a("ซิมการ์ด","ซิม "+(f.simCarrier||"")+" x"+(f.simQty||1)+(f.simPay?" · "+f.simPay:""),f.simPrice);
  const nm="โรงแรม "+(h.name||"")+" "+(h.nights||"")+" คืน"+(h.card?" · "+h.card:"");
  if(N(h.paidThb)>0)a("โรงแรม",nm,h.paidThb);else a("โรงแรม",nm,hotelYen(),"JPY");
- return r.concat(t.x.map((e,i)=>({g:e.g||"อื่นๆ",n:e.n,y:e.y,c:e.c||"JPY",i,pl:e.pl,at:e.at,pay:e.pay})))}
-const hotelYen=()=>N(T().ht.nights)*N(T().ht.perNight),toThb=e=>e.c=="JPY"?e.y*T().rate:e.y,totalThb=()=>allX().reduce((a,e)=>a+toThb(e),0);
+ return r.concat(t.x.map((e,i)=>({g:e.g||"อื่นๆ",n:e.n,y:e.y,c:e.c||"JPY",i,pl:e.pl,at:e.at,pay:e.pay,rc:e.rc,rt:e.rt,thb:e.thb})))}
+const hotelYen=()=>N(T().ht.nights)*N(T().ht.perNight),toThb=e=>N(e.thb)>0?N(e.thb):e.c=="THB"?e.y:e.y*(N(e.rt)>0?N(e.rt):rateOf(e.c)),totalThb=()=>allX().reduce((a,e)=>a+toThb(e),0);
 function money(){const t=T(),L=allX(),G={};L.forEach(e=>(G[e.g]=G[e.g]||[]).push(e));const TT=totalThb();
- const amt=e=>e.c=="JPY"?`¥${fmt(e.y)} <span class="sub">≈฿${fmt(e.y*t.rate)}</span>`:`฿${fmt(e.y)}`;
- return `<div class="card"><h2>🐷 ค่าใช้จ่ายทั้งทริป</h2><div style="font-size:30px;font-weight:700;color:var(--dp);font-family:'Zen Maru Gothic'">฿${fmt(TT)}</div>${F("rate","เรตเยน → บาท (1 เยน = ? บาท)","0.23","number")}</div>
+ const amt=e=>e.c=="THB"?`฿${e.rc?fmx(e.y):fmt(e.y)}`:`${sym(e.c)}${e.rc?fmx(e.y):fmt(e.y)} <span class="sub">≈฿${fmt(toThb(e))}</span>`;
+ return `${moneyX()}<div class="card"><h2>🐷 ค่าใช้จ่ายทั้งทริป</h2><div style="font-size:30px;font-weight:700;color:var(--dp);font-family:'Zen Maru Gothic'">฿${fmt(TT)}</div>${F("rate","เรตเยน → บาท (1 เยน = ? บาท)","0.23","number")}</div>
  ${Object.keys(G).map(g=>{const sub=G[g].reduce((a,e)=>a+toThb(e),0);return `<div class="card"><h2>${esc(g)}<span class="pill" style="margin-left:auto">฿${fmt(sub)}</span></h2><div class="bar" style="width:${TT?Math.max(4,sub/TT*100):0}%"></div>
- ${G[g].map(e=>`<div class="row"><span style="flex:1">${esc(e.n)}${e.auto?'<span class="tag">จากฟอร์ม</span>':""}<div class="sub">${esc([e.pl&&"📍"+e.pl,e.at&&e.at.replace("T"," "),e.pay].filter(Boolean).join(" · "))}</div></span><b style="text-align:right">${amt(e)}</b>${e.auto?"":`<button class="x" data-a="xdel" data-x="${e.i}">×</button>`}</div>`).join("")}</div>`}).join("")||'<div class="card sub">ยังไม่มีรายการ กรอกในหน้าตั๋ว/โรงแรม หรือเพิ่มด้านล่าง</div>'}
+ ${G[g].map(e=>`<div class="row"><span style="flex:1">${esc(e.n)}${e.auto?'<span class="tag">จากฟอร์ม</span>':""}${e.rc?'<span class="tag" style="background:var(--lv)">🧾 สแกน</span>':""}<div class="sub">${esc([e.pl&&"📍"+e.pl,e.at&&e.at.replace("T"," "),e.pay].filter(Boolean).join(" · "))}</div></span><b style="text-align:right">${amt(e)}</b>${e.auto?"":e.rc?`<button class="x" data-r="rcv" data-i="${e.i}">ดู</button><button class="x" data-r="rcdel" data-i="${e.i}">×</button>`:`<button class="x" data-a="xdel" data-x="${e.i}">×</button>`}</div>`).join("")}</div>`}).join("")||'<div class="card sub">ยังไม่มีรายการ กรอกในหน้าตั๋ว/โรงแรม หรือเพิ่มด้านล่าง</div>'}
  <div class="card"><h2>＋ เพิ่มรายการเอง</h2><label class="fl"><span>รายการ</span><input type="text" id="xn" placeholder="เช่น ราเมง"></label><label class="fl"><span>สถานที่ซื้อ</span><input type="text" id="xp" placeholder="เช่น Donki Umeda"></label>
- <div class="two"><label class="fl"><span>จำนวนเงิน</span><input type="number" id="xy" inputmode="decimal"></label><label class="fl"><span>สกุล</span><select id="xc"><option value="JPY">¥ เยน</option><option value="THB">฿ บาท</option></select></label></div>
- <div class="two"><label class="fl"><span>หมวด</span><select id="xg"><option>กิน</option><option>ช้อปปิ้ง</option><option>เดินทาง</option><option>ที่เที่ยว</option><option>อื่นๆ</option></select></label><label class="fl"><span>จ่ายผ่านอะไร</span><select id="xpay">${PAY.map(p=>`<option>${p}</option>`).join("")}</select></label></div>
+ <div class="two"><label class="fl"><span>จำนวนเงิน</span><input type="number" id="xy" inputmode="decimal"></label><label class="fl"><span>สกุล</span><select id="xc"><option value="JPY">¥ เยน</option><option value="THB">฿ บาท</option>${Object.keys(CURS).filter(c=>c!="JPY"&&c!="THB").map(c=>`<option value="${c}">${CURS[c][0]} ${c}</option>`).join("")}</select></label></div>
+ <div class="two"><label class="fl"><span>หมวด</span><select id="xg"><option>กิน</option><option>ช้อปปิ้ง</option><option>เดินทาง</option><option>ที่เที่ยว</option><option>อื่นๆ</option></select></label><label class="fl"><span>จ่ายผ่านอะไร</span><select id="xpay">${payList().map(p=>`<option>${p}</option>`).join("")}</select></label></div>
  <label class="fl"><span>วันที่และเวลา (ตั้งเป็นเวลาปัจจุบันให้ แก้ได้)</span><input type="datetime-local" id="xat" value="${nowL()}"></label><button class="btn" data-a="xa">เพิ่มเข้าค่าใช้จ่าย</button></div>`}
 
 // ===== หน้าจอ =====
@@ -346,9 +347,9 @@ function hotel(){const t=T(),h=(k,l,p,y)=>F("ht."+k,l,p,y);
  <div class="card"><h2>💴 ราคา & การจ่าย</h2>${two(h("nights","จำนวนคืน","6","number"),h("perNight","ราคาต่อคืน (เยน)","0","number"))}<div class="tot" id="htot"></div>
  ${h("paidThb","ยอดที่รูดบัตรจริง (บาท) ถ้ามี","ใส่แล้วใช้ยอดนี้แทน","number")}${h("card","จ่ายผ่านบัตรอะไร","SCB, YouTrip")}${h("note","หมายเหตุ","")}</div>`}
 const htot=()=>{const e=$("#htot");if(e)e.textContent=`รวม ¥${fmt(hotelYen())} ≈ ฿${fmt(hotelYen()*T().rate)}`};
-function draw(){const m={lib,new:newf,home,plan,flight,hotel,pack:()=>lists("pack","p:"),shop:()=>lists("shop","s:"),food:()=>lists("food","f:"),album,money};
+function draw(){const m={lib,new:newf,home,plan,flight,hotel,scan,rv:review,rep,pack:()=>lists("pack","p:"),shop:()=>lists("shop","s:"),food:()=>lists("food","f:"),album,money};
  $("#nav").style.display=view=="lib"||view=="new"?"none":"flex";
- $("#nav").innerHTML=NAV.map(n=>`<button data-a="v" data-x="${n[0]}" class="${n[0]==view?"on":""}"><i>${n[1]}</i>${n[2]}</button>`).join("");
+ $("#nav").innerHTML=NAV.map(n=>`<button data-a="v" data-x="${n[0]}" class="${n[0]==view||(n[0]=="money"&&/^(scan|rv|rep)$/.test(view))?"on":""}"><i>${n[1]}</i>${n[2]}</button>`).join("");
  $("#app").innerHTML=m[view]()+'<div style="height:100px"></div>'+(lbL.length?`<div class="lbx" data-a="lbx"><img src="${lbL[lbN]}" alt=""><div class="lbc">${lbN+1} / ${lbL.length}</div>${lbL.length>1?'<button class="lbn l" data-a="lbp">‹</button><button class="lbn r" data-a="lbnx">›</button>':""}</div>`:"")+(ed?edModal():"");htot()}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const{a,x,y,z}=b.dataset,t=S.cur?T():null,pv=()=>b.previousElementSibling.value.trim();let top=0;
  if(a=="open"){S.cur=x;view="home";di=0;edit=0;hdr=0;top=1}
@@ -398,13 +399,131 @@ let tx=0;document.addEventListener("touchstart",e=>{tx=e.touches[0].clientX},{pa
 document.addEventListener("touchend",e=>{if(lbL.length<2)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50){lbN=(lbN+(dx<0?1:-1)+lbL.length)%lbL.length;draw()}});
 document.addEventListener("keydown",e=>{if(!lbL.length)return;if(e.key=="Escape"){lbL=[];draw()}else if(e.key=="ArrowRight"||e.key=="ArrowLeft"){lbN=(lbN+(e.key=="ArrowRight"?1:-1)+lbL.length)%lbL.length;draw()}});
 for(let i=0;i<9;i++){const p=document.createElement("i");p.className="petal";p.style.cssText=`left:${i*11+Math.random()*8}%;animation-duration:${9+Math.random()*8}s;animation-delay:${-Math.random()*12}s`;document.body.appendChild(p)}
+// ===== AI สแกนใบเสร็จ =====
+const RCATS=["ตั๋วเครื่องบิน","โรงแรม","เดินทาง","อาหารและเครื่องดื่ม","ช้อปปิ้ง","เครื่องสำอางและสกินแคร์","เสื้อผ้าและเครื่องประดับ","ของฝาก","ค่าเข้าชมและกิจกรรม","ซิมการ์ดและอินเทอร์เน็ต","ประกันเดินทาง","อื่นๆ"],
+ CURS={JPY:["¥",0],THB:["฿",1],USD:["$",35],EUR:["€",38],GBP:["£",44],KRW:["₩",.025],CNY:["¥",4.9],TWD:["NT$",1.1],HKD:["HK$",4.5],SGD:["S$",26],MYR:["RM",7.8],VND:["₫",.0014],AUD:["A$",23]},
+ payList=()=>T().pays||PAY,
+ rateOf=c=>c=="THB"?1:c=="JPY"?T().rate:N((T().rates||{})[c])||(CURS[c]?CURS[c][1]:0),
+ sym=c=>CURS[c]?CURS[c][0]:c+" ",
+ fmx=n=>Number.isInteger(+n)?(+n).toLocaleString():(+n).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}),
+ rcErr=m=>{const e=$("#rcmsg");if(e)e.textContent=m};
+let rv=null,rvIdx=-1,rvImg="",rvParts=[],rvPath="",rvHash="",rvBusy="",scanMsg="",qList=[],rvWarn=[];
+const urlC={};
+async function api(body){const r=await fetch("/api/receipt",{method:"POST",headers:{"Content-Type":"application/json","x-app-pin":sessionStorage.getItem("tripPin")||""},body:JSON.stringify(body)});let j={};try{j=await r.json()}catch(e){}if(!r.ok||j.ok===false){const e=new Error(j.error||("เซิร์ฟเวอร์ตอบกลับผิดปกติ ("+r.status+")"));e.status=r.status;throw e}return j}
+// --- IndexedDB queue ---
+const idb=()=>new Promise((ok,no)=>{const q=indexedDB.open("receiptQ",1);q.onupgradeneeded=()=>q.result.createObjectStore("q",{keyPath:"id"});q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+async function qOp(mode,fn){const d=await idb();return new Promise((ok,no)=>{const tx=d.transaction("q",mode),r=fn(tx.objectStore("q"));tx.oncomplete=()=>ok(r.result);tx.onerror=()=>no(tx.error)})}
+const qPut=o=>qOp("readwrite",s=>s.put(o)),qDel=id=>qOp("readwrite",s=>s.delete(id)),qAll=()=>qOp("readonly",s=>s.getAll());
+async function qLoad(){try{qList=(await qAll()).filter(q=>q.trip==T().id)}catch(e){qList=[]}if(view=="scan")draw()}
+// --- เตรียมภาพ ---
+function loadImg(f){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);ok(im)};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error("เปิดรูปนี้ไม่ได้ (ลองถ่ายใหม่ หรือเลือกไฟล์ JPG/PNG)"))};im.src=u})}
+function enc(im,sx,sy,sw,sh,max,lim){let k=Math.min(1,max/Math.max(sw,sh)),q=.86,out;for(let i=0;i<6;i++){const c=document.createElement("canvas");c.width=Math.max(1,Math.round(sw*k));c.height=Math.max(1,Math.round(sh*k));const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,sx,sy,sw,sh,0,0,c.width,c.height);out=c.toDataURL("image/jpeg",q);if(out.length<=lim)return out;q=Math.max(.5,q-.1);k*=.85}return out}
+function qual(im){const w=im.naturalWidth,h=im.naturalHeight,w2=Math.min(160,w),h2=Math.max(1,Math.round(h*w2/w)),c=document.createElement("canvas");c.width=w2;c.height=h2;const x=c.getContext("2d");x.drawImage(im,0,0,w2,h2);const d=x.getImageData(0,0,w2,h2).data,g=[];let m=0;for(let i=0;i<d.length;i+=4){const l=.3*d[i]+.59*d[i+1]+.11*d[i+2];g.push(l);m+=l}m/=g.length;let v=0,n=0;for(let y=1;y<h2-1;y++)for(let xx=1;xx<w2-1;xx++){const i=y*w2+xx,l=4*g[i]-g[i-1]-g[i+1]-g[i-w2]-g[i+w2];v+=l*l;n++}v=n?v/n:0;const wr=[];if(Math.min(w,h)<500)wr.push("รูปเล็กมาก ตัวหนังสืออาจอ่านไม่ออก");if(m<45)wr.push("รูปมืดไป");if(m>240)wr.push("รูปสว่างจ้าเกินไป");if(v<60)wr.push("รูปอาจเบลอ/ไม่ชัด");return wr}
+async function prepFile(f){const im=await loadImg(f),w=im.naturalWidth,h=im.naturalHeight,wr=qual(im),img=enc(im,0,0,w,h,2200,3900000);let parts=[];if(h/w>2.6){const ph=w*1.9,step=ph*.9,n=Math.min(5,Math.ceil((h-ph*.1)/step));for(let i=0;i<n;i++){const y=Math.min(i*step,Math.max(0,h-ph));parts.push(enc(im,0,y,w,Math.min(ph,h),1568,780000))}}return{img,parts,wr}}
+const sha=async s=>{try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("").slice(0,40)}catch(e){return hs(s)}};
+async function onFiles(files){const fs=[...files].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp|heic|heif)$/i.test(f.name));if(!fs.length){scanMsg="ไม่พบไฟล์รูปภาพ";draw();return}
+ scanMsg="กำลังเตรียมรูป…";draw();let bad=0;
+ for(const f of fs.slice(0,6)){try{const p=await prepFile(f);await qPut({id:uid()+Date.now().toString(36),trip:T().id,img:p.img,parts:p.parts,wr:p.wr,at:Date.now()})}catch(e){bad++;scanMsg=e.message}}
+ await qLoad();if(!bad)scanMsg="";if(qList.length&&navigator.onLine!==false&&!rv)runQ(qList[0].id);else draw()}
+async function runQ(id){const q=qList.find(x=>x.id==id);if(!q)return;if(navigator.onLine===false){scanMsg="ตอนนี้ออฟไลน์ รูปถูกเก็บไว้ในคิวแล้ว จะอ่านให้เมื่อมีอินเทอร์เน็ต";draw();return}
+ rvBusy=id;scanMsg="🤖 AI กำลังอ่านใบเสร็จ… (ประมาณ 10–30 วินาที)";draw();
+ try{const t=T(),hint={today:nowL().slice(0,10),start:t.start,end:t.end,dest:t.dest},r=await api({action:"scan",images:q.parts&&q.parts.length?q.parts:[q.img],hint});
+  rv=mkDraft(r.data);rvImg=q.img;rvParts=q.parts||[];rvPath="";rvHash=await sha(q.img);rvIdx=-1;rvWarn=q.wr||[];rv.qid=id;rvBusy="";scanMsg="";view="rv";scrollTo(0,0);dupCheck();draw()}
+ catch(e){rvBusy="";scanMsg=(e.status?"":"เชื่อมต่อไม่ได้ — รูปยังอยู่ในคิว ลองใหม่เมื่อสัญญาณดี · ")+e.message;draw()}}
+const mkDraft=d=>{const t=T(),cur=d.currency||"JPY",it=(d.items||[]).map(i=>({...i}));return{store:d.store_name_thai||d.store_name_original||"",storeOrig:d.store_name_original||"",branch:d.branch||"",country:d.country||"",date:d.date||nowL().slice(0,10),time:d.time||"",no:d.receipt_no||d.transaction_no||"",cur,items:it,total:d.total??d.amount_paid??"",paid:d.amount_paid??d.total??"",tax:d.tax_amount??"",disc:d.discount_total??"",cat:RCATS.includes(d.category)?d.category:"อื่นๆ",pay:payList().includes(d.payment_method_printed)?d.payment_method_printed:"",rt:"",thb:"",note:d.notes_thai||"",conf:d.confidence||"",isRc:d.is_receipt!==false,qn:d.quality_note||""}};
+// --- ตรวจสอบ ---
+const dr=()=>rv&&rv.items.reduce((a,i)=>a+(N(i.line_total)||N(i.quantity||1)*N(i.unit_price)),0);
+function chk(){if(!rv)return"";const s=dr(),t=N(rv.total),m=[];if(rv.items.length&&t){const d=Math.abs(s-t-(N(rv.disc)>0&&Math.abs(s-t)>1?0:0));if(d>Math.max(1,t*.01)){const alt=Math.abs(s-N(rv.disc)-t)<=Math.max(1,t*.01)||Math.abs(s+N(rv.tax)-t)<=Math.max(1,t*.01);if(!alt)m.push(`⚠️ ผลรวมรายการ ${fmx(s)} ไม่ตรงกับยอดรวม ${fmx(t)} (ต่าง ${fmx(Math.abs(s-t))}) — ตรวจสอบรายการหรือยอดรวมอีกครั้ง`)}}
+ if(!t)m.push("⚠️ ยังไม่มียอดรวม");if(N(rv.paid)&&t&&Math.abs(N(rv.paid)-t)>Math.max(1,t*.01))m.push("ℹ️ ยอดที่จ่ายจริงต่างจากยอดรวม (อาจมีส่วนลด/คูปอง)");return m.join("<br>")}
+let dupMsg="";function dupCheck(){dupMsg="";if(!rv)return;const L=T().x;L.forEach((e,i)=>{if(i==rvIdx||!e.rc)return;if(e.rc.hash==rvHash&&rvHash)dupMsg="🔁 รูปนี้เคยถูกบันทึกแล้ว: "+e.n;else if(e.rc.store&&e.rc.store==rv.store&&e.rc.date==rv.date&&Math.abs(N(e.rc.total)-N(rv.total))<.01&&N(rv.total))dupMsg="🔁 พบรายการที่คล้ายกัน (ร้านเดียวกัน วันเดียวกัน ยอดเท่ากัน): "+e.n})}
+const thbOf=d=>N(d.thb)>0?N(d.thb):d.cur=="THB"?N(d.paid):N(d.paid)*(N(d.rt)>0?N(d.rt):rateOf(d.cur));
+const rvF=(k,l,ty="text",ph="")=>`<label class="fl"><span>${l}</span><input type="${ty}" ${ty=="number"?'inputmode="decimal" step="any"':""} data-rv="${k}" value="${esc(rv[k])}" placeholder="${ph}"></label>`;
+function review(){const d=rv,ed_=rvIdx>=0,items=d.items.map((i,k)=>`<div class="it"><label class="fl"><span>รายการ ${k+1}${i.uncertain?' <b style="color:#c0306f">· AI ไม่มั่นใจ ตรวจดูนะ</b>':""}</span><input type="text" data-ri="${k}|name_thai" value="${esc(i.name_thai||i.name_original)}"></label>${i.name_original&&i.name_original!=i.name_thai?`<div class="sub" style="margin:-4px 0 4px 4px">ต้นฉบับ: ${esc(i.name_original)}</div>`:""}<div style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:6px;align-items:end"><label class="fl"><span>จำนวน</span><input type="number" inputmode="decimal" data-ri="${k}|quantity" value="${esc(i.quantity)}"></label><label class="fl"><span>ราคา/ชิ้น</span><input type="number" inputmode="decimal" step="any" data-ri="${k}|unit_price" value="${esc(i.unit_price)}"></label><label class="fl"><span>รวม</span><input type="number" inputmode="decimal" step="any" data-ri="${k}|line_total" value="${esc(i.line_total)}"></label><button class="x" data-r="ridel" data-i="${k}" style="margin-bottom:10px">×</button></div></div>`).join("");
+ return `<div class="card"><h2>🧾 ตรวจสอบใบเสร็จ${ed_?" (แก้ไข)":""}</h2><div class="sub">AI อ่านให้แล้ว แต่ยังไม่ได้บันทึก — เช็กให้ครบก่อนกดยืนยันนะ</div>
+ ${rvWarn.length?`<div class="rcw">📸 ${esc(rvWarn.join(" · "))} ถ้าอ่านผิดลองถ่ายใหม่ให้ชัดขึ้น</div>`:""}${d.isRc?"":'<div class="rcw">🤔 AI ไม่แน่ใจว่าเป็นใบเสร็จ ตรวจดูให้ดีก่อนบันทึก</div>'}${d.qn?`<div class="rcw">${esc(d.qn)}</div>`:""}${dupMsg?`<div class="rcw">${esc(dupMsg)}</div>`:""}
+ ${rvImg?`<img class="rcimg" src="${rvImg}" alt="ใบเสร็จ" data-r="zoom">`:'<div class="sub">กำลังโหลดรูปใบเสร็จ…</div>'}</div>
+ <div class="card"><h2>🏪 ข้อมูลร้าน</h2>${rvF("store","ชื่อร้าน (ไทย)")}${d.storeOrig&&d.storeOrig!=d.store?`<div class="sub">ต้นฉบับ: ${esc(d.storeOrig)}</div>`:""}${rvF("branch","สาขา")}
+ <div class="two">${rvF("date","วันที่","date")}${rvF("time","เวลา","time")}</div>${rvF("no","เลขที่ใบเสร็จ")}
+ <div class="two"><label class="fl"><span>หมวดหมู่</span><select data-rv="cat">${RCATS.map(c=>`<option ${c==d.cat?"selected":""}>${c}</option>`).join("")}</select></label><label class="fl"><span>จ่ายผ่านอะไร</span><select data-rv="pay"><option value="">ไม่ระบุ</option>${payList().map(c=>`<option ${c==d.pay?"selected":""}>${esc(c)}</option>`).join("")}</select></label></div></div>
+ <div class="card"><h2>🛒 รายการ (${d.items.length})</h2>${items||'<div class="sub">ไม่มีรายการ — กรอกยอดรวมด้านล่างอย่างเดียวก็ได้</div>'}<button class="x" data-r="riadd" style="margin-top:6px">＋ เพิ่มรายการ</button></div>
+ <div class="card"><h2>💰 ยอดเงิน</h2><div class="two"><label class="fl"><span>สกุลเงิน</span><select data-rv="cur">${Object.keys(CURS).map(c=>`<option ${c==d.cur?"selected":""} value="${c}">${c} ${CURS[c][0]}</option>`).join("")}</select></label>${rvF("total","ยอดรวมในใบเสร็จ","number")}</div>
+ <div class="two">${rvF("disc","ส่วนลดรวม","number")}${rvF("tax","ภาษี","number")}</div>${rvF("paid","ยอดที่จ่ายจริง (บันทึกยอดนี้)","number")}
+ <div class="two">${rvF("rt","เรต → บาท (ว่าง = ใช้เรตทริป "+fmx(rateOf(d.cur))+")","number")}${rvF("thb","จ่ายจริงเป็นบาท (ถ้ารู้)","number")}</div>
+ <div style="font-size:24px;font-weight:700;color:var(--dp);font-family:'Zen Maru Gothic'" id="rvthb">≈ ฿${fmx(thbOf(d))}</div><div id="rvchk" class="rcw" style="${chk()?"":"display:none"}">${chk()}</div>${rvF("note","โน้ต")}</div>
+ <div class="card"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn" data-r="rvok">✅ ยืนยันบันทึก</button><button class="btn" style="background:#b98ac9;box-shadow:0 3px 0 #8f62a3" data-r="rvcancel">ยกเลิก</button></div>
+ ${ed_?"":`<button class="x" style="margin-top:10px;width:100%;padding:8px" data-r="rescan">🔄 สแกนใหม่</button>`}<div class="sub" id="rcmsg" style="margin-top:8px">${esc(scanMsg)}</div></div>`}
+function rvUpd(){const a=$("#rvthb"),b=$("#rvchk");if(a)a.textContent="≈ ฿"+fmx(thbOf(rv));if(b){const m=chk();b.innerHTML=m;b.style.display=m?"":"none"}}
+async function rvSave(){if(!rv)return;const t=T();if(!(N(rv.paid)>0)&&!(N(rv.total)>0)){alert("ใส่ยอดเงินก่อนนะ");return}if(!rv.store.trim()&&!confirm("ยังไม่มีชื่อร้าน บันทึกต่อไหม?"))return;dupCheck();if(dupMsg&&!confirm(dupMsg+"\n\nบันทึกซ้ำจริงๆ ไหม?"))return;
+ const s=chk();if(s&&/ไม่ตรง/.test(s)&&!confirm(s.replace(/<br>/g,"\n")+"\n\nบันทึกต่อไหม?"))return;
+ rcErr("กำลังบันทึก…");let path=rvPath,hash=rvHash;
+ if(rvIdx<0){try{const r=await api({action:"upload",tripId:t.id,image:rvImg});path=r.path;hash=r.hash}catch(e){if(!confirm("เก็บรูปใบเสร็จไม่สำเร็จ ("+e.message+")\nบันทึกเฉพาะข้อมูล (ไม่มีรูป) ไหม?"))return;path=""}}
+ const paid=N(rv.paid)||N(rv.total),at=(rv.date||nowL().slice(0,10))+"T"+(rv.time||"12:00"),
+ e={n:rv.store.trim()||"ใบเสร็จ",y:paid,c:rv.cur,g:rv.cat,pay:rv.pay,at,pl:rv.branch,rt:N(rv.rt)||undefined,thb:N(rv.thb)||undefined,
+  rc:{path,hash,store:rv.store,storeOrig:rv.storeOrig,date:rv.date,time:rv.time,no:rv.no,total:N(rv.total),disc:N(rv.disc),tax:N(rv.tax),note:rv.note,items:rv.items.map(i=>({o:i.name_original||"",n:i.name_thai||i.name_original||"",q:N(i.quantity)||1,u:N(i.unit_price),l:N(i.line_total)||N(i.quantity||1)*N(i.unit_price)})),src:"ai"}};
+ if(rvIdx>=0)t.x[rvIdx]=e;else t.x.push(e);save();if(rv.qid)try{await qDel(rv.qid)}catch(x){}
+ rv=null;rvImg="";rvParts=[];scanMsg="บันทึกใบเสร็จแล้ว ✓";await qLoad();view=rvIdx>=0?"money":"scan";rvIdx=-1;draw();scrollTo(0,0);setTimeout(()=>{scanMsg="";if(view=="scan")draw()},2500)}
+async function rcOpen(i){const e=T().x[i];if(!e||!e.rc)return;const c=e.rc;rv={store:c.store||e.n,storeOrig:c.storeOrig||"",branch:e.pl||"",country:"",date:c.date||(e.at||"").slice(0,10),time:c.time||"",no:c.no||"",cur:e.c,items:(c.items||[]).map(x=>({name_original:x.o,name_thai:x.n,quantity:x.q,unit_price:x.u,line_total:x.l})),total:c.total||e.y,paid:e.y,tax:c.tax||"",disc:c.disc||"",cat:e.g,pay:e.pay||"",rt:e.rt||"",thb:e.thb||"",note:c.note||"",isRc:true,qn:"",conf:""};rvIdx=i;rvPath=c.path;rvHash=c.hash;rvImg="";rvWarn=[];scanMsg="";dupMsg="";view="rv";draw();scrollTo(0,0);
+ if(c.path){try{if(!urlC[c.path]){const r=await api({action:"sign",paths:[c.path]});Object.assign(urlC,r.urls)}rvImg=urlC[c.path]||""}catch(x){scanMsg="โหลดรูปไม่ได้: "+x.message}if(view=="rv"&&rvIdx==i)draw()}else{scanMsg="รายการนี้ไม่มีรูปแนบ";draw()}}
+async function rcDel(i){const t=T(),e=t.x[i];if(!e)return;if(!confirm("ลบรายการ \""+e.n+"\" ใช่ไหม?"+(e.rc&&e.rc.path?"\n(รูปใบเสร็จจะถูกลบออกจากที่เก็บด้วย)":"")))return;t.x.splice(i,1);const p=e.rc&&e.rc.path;save();draw();if(p&&!S.trips.some(tt=>tt.x.some(z=>z.rc&&z.rc.path==p))){try{await api({action:"remove",paths:[p]});delete urlC[p]}catch(x){toast("ลบข้อมูลแล้ว แต่ลบรูปไม่สำเร็จ: "+x.message);setTimeout(()=>toast(""),3500)}}}
+// --- หน้าสแกน ---
+function scan(){const online=navigator.onLine!==false;return `<div class="hero"><span class="vt">領収書</span><h1>สแกนใบเสร็จ 🧾</h1><p>ถ่ายรูป → AI อ่านและแปลเป็นไทย → ตรวจสอบ → บันทึก</p></div>
+ <div class="card"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label class="btn" style="text-align:center">📷 ถ่ายรูป<input type="file" accept="image/*" capture="environment" hidden data-scan="1"></label><label class="btn" style="text-align:center">🖼 เลือกรูป<input type="file" accept="image/*,.heic,.heif" multiple hidden data-scan="1"></label></div>
+ <label class="x" style="display:block;text-align:center;margin-top:8px;padding:8px">📄 เลือกจากไฟล์<input type="file" accept="image/jpeg,image/png,image/webp,.heic,.heif" multiple hidden data-scan="1"></label>
+ ${online?"":'<div class="rcw">📴 ตอนนี้ออฟไลน์ ถ่ายเก็บไว้ในคิวได้ เดี๋ยวอ่านให้เมื่อมีอินเทอร์เน็ต</div>'}<div class="sub" id="rcmsg" style="margin-top:8px;font-size:14px">${esc(scanMsg)}</div>
+ <div class="sub" style="margin-top:8px">💡 วางใบเสร็จบนพื้นเรียบ แสงพอ เห็นครบทั้งใบ · ใบยาวมากระบบจะแบ่งอ่านให้เอง · รูปจะไม่ถูกบันทึกจนกว่าจะกดยืนยัน</div></div>
+ ${qList.length?`<div class="card"><h2>⏳ รออ่าน (${qList.length})</h2>${qList.map(q=>`<div class="row"><img src="${q.img}" style="width:54px;height:54px;object-fit:cover;border-radius:10px" alt=""><span style="flex:1">${rvBusy==q.id?"กำลังอ่าน…":"รอ AI อ่าน"}<div class="sub">${new Date(q.at).toLocaleString("th-TH")}${q.wr&&q.wr.length?" · "+esc(q.wr[0]):""}</div></span><button class="x" data-r="qrun" data-i="${q.id}" ${rvBusy?"disabled":""}>อ่าน</button><button class="x" data-r="qdel" data-i="${q.id}">×</button></div>`).join("")}</div>`:""}
+ <div style="text-align:center"><button class="x" data-r="go" data-v="money">← กลับหน้าใช้จ่าย</button></div>`}
+// --- รายงาน ---
+const dayOf=e=>(e.at||"").slice(0,10)||"ไม่ระบุวัน";
+function rep(){const L=allX(),TT=totalThb(),by=(f)=>{const m={};L.forEach(e=>{const k=f(e)||"ไม่ระบุ";m[k]=(m[k]||0)+toThb(e)});return Object.entries(m).sort((a,b)=>b[1]-a[1])},
+ bars=a=>a.map(([k,v])=>`<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;font-size:14px"><span>${esc(k)}</span><b>฿${fmt(v)} <span class="sub">${TT?Math.round(v/TT*100):0}%</span></b></div><div class="bar" style="width:${TT?Math.max(3,v/TT*100):0}%"></div></div>`).join(""),
+ days=by(dayOf).sort((a,b)=>a[0]<b[0]?-1:1),mx=Math.max(1,...days.map(d=>d[1])),sc=L.filter(e=>e.rc).length;
+ return `<div class="hero"><span class="vt">報告</span><h1>รายงานค่าใช้จ่าย 📊</h1><p>${esc(T().name)}</p></div>
+ <div class="card"><div class="sub">ยอดรวมทั้งทริป</div><div style="font-size:32px;font-weight:700;color:var(--dp);font-family:'Zen Maru Gothic'">฿${fmt(TT)}</div><div class="sub">${L.length} รายการ · มาจากการสแกนใบเสร็จ ${sc} ใบ</div></div>
+ <div class="card"><h2>🏷 ตามหมวดหมู่</h2>${bars(by(e=>e.g))||'<div class="sub">ยังไม่มีข้อมูล</div>'}</div>
+ <div class="card"><h2>📅 รายวัน</h2><div style="display:flex;align-items:flex-end;gap:4px;height:130px;overflow-x:auto;padding-top:6px">${days.map(([k,v])=>`<div style="flex:1;min-width:34px;text-align:center;font-size:10px"><div style="height:${Math.max(4,v/mx*100)}px;background:var(--dp);border-radius:8px 8px 3px 3px" title="฿${fmt(v)}"></div>${k.slice(5)}</div>`).join("")}</div><div class="sub" style="margin-top:6px">แท่ง = ยอดบาทของแต่ละวัน (เดือน-วัน)</div></div>
+ <div class="card"><h2>💳 ตามวิธีจ่าย</h2>${bars(by(e=>e.pay))}</div>
+ <div class="card"><h2>⬇️ ส่งออกข้อมูล</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn" data-r="csv">CSV</button><button class="btn" data-r="xls">Excel</button></div><div class="sub" style="margin-top:6px">ส่งออกทั้งรายการค่าใช้จ่ายและรายการสินค้าในใบเสร็จ</div></div>
+ <div style="text-align:center"><button class="x" data-r="go" data-v="money">← กลับหน้าใช้จ่าย</button></div>`}
+function rows(){const t=T(),h=["วันที่","เวลา","ร้าน","สาขา","หมวด","จ่ายผ่าน","สกุล","จำนวนเงิน","เรต","บาท","มีรูปใบเสร็จ"],r=[h];allX().forEach(e=>{r.push([dayOf(e),(e.at||"").slice(11,16),e.n,e.pl||"",e.g,e.pay||"",e.c,e.y,e.thb?"":(e.rt||rateOf(e.c)),Math.round(toThb(e)*100)/100,e.rc&&e.rc.path?"ใช่":""])});
+ const it=[["ร้าน","วันที่","รายการ (ไทย)","ต้นฉบับ","จำนวน","ราคา/ชิ้น","รวม","สกุล"]];t.x.forEach(e=>e.rc&&(e.rc.items||[]).forEach(i=>it.push([e.n,e.rc.date||"",i.n,i.o,i.q,i.u,i.l,e.c])));return{r,it}}
+function dl(name,mime,txt){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:mime}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+const csvT=a=>a.map(r=>r.map(c=>{c=String(c??"");return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(",")).join("\r\n");
+function expo(k){const{r,it}=rows(),n=(T().name||"trip").replace(/[^\wก-๙]+/g,"_");if(k=="csv")dl(n+"_expenses.csv","text/csv;charset=utf-8","﻿"+csvT(r)+(it.length>1?"\r\n\r\n"+csvT(it):""));else{const tb=a=>"<table border='1'>"+a.map(r=>"<tr>"+r.map(c=>"<td>"+esc(c)+"</td>").join("")+"</tr>").join("")+"</table>";dl(n+"_expenses.xls","application/vnd.ms-excel","<html><head><meta charset='utf-8'></head><body>"+tb(r)+(it.length>1?"<br>"+tb(it):"")+"</body></html>")}}
+// --- จัดการวิธีจ่าย / เรต (ส่วนเสริมหน้าใช้จ่าย) ---
+function moneyX(){const t=T(),L=allX(),P_={};L.forEach(e=>{const k=e.pay||"ไม่ระบุ";P_[k]=(P_[k]||0)+toThb(e)});
+ return `<div class="card"><h2>🧾 ใบเสร็จ & รายงาน</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn" data-r="go" data-v="scan">🧾 สแกนใบเสร็จ</button><button class="btn" data-r="go" data-v="rep">📊 รายงาน</button></div></div>
+ <details class="card"><summary style="font-weight:700">💳 วิธีจ่ายเงิน & ยอดแยกตามวิธีจ่าย</summary>${payList().map((p,i)=>`<div class="row"><span style="flex:1">${esc(p)}</span><b>฿${fmt(P_[p]||0)}</b><button class="x" data-r="pdel" data-i="${i}">×</button></div>`).join("")}${P_["ไม่ระบุ"]?`<div class="row"><span style="flex:1">ไม่ระบุ</span><b>฿${fmt(P_["ไม่ระบุ"])}</b></div>`:""}
+ <div style="display:flex;gap:6px;margin-top:8px"><input type="text" id="pnew" placeholder="เพิ่มวิธีจ่าย เช่น Wise, Suica" style="flex:1"><button class="x" data-r="padd">＋</button></div></details>
+ <details class="card"><summary style="font-weight:700">💱 เรตแลกเปลี่ยน (แก้ได้)</summary>${Object.keys(CURS).filter(c=>c!="THB"&&c!="JPY").map(c=>`<label class="fl"><span>1 ${c} = ? บาท</span><input type="number" inputmode="decimal" step="any" data-rate="${c}" value="${rateOf(c)}"></label>`).join("")}<div class="sub">เรตเยนแก้ได้ด้านบน · เรตอื่นเป็นค่าประมาณตั้งต้น ควรแก้ให้ตรงกับที่แลกจริง</div></details>`}
+document.addEventListener("click",async e=>{const b=e.target.closest?.("[data-r]");if(!b)return;const r=b.dataset.r,i=b.dataset.i,t=S.cur?T():null;
+ if(r=="go"){if(view=="rv"&&rv&&!confirm("ยังไม่ได้บันทึก ออกจากหน้านี้ไหม? (รูปยังอยู่ในคิว)"))return;view=b.dataset.v;rv=null;if(view=="scan")qLoad();draw();scrollTo(0,0)}
+ else if(r=="qrun")runQ(i);
+ else if(r=="qdel"){if(confirm("ลบรูปนี้ออกจากคิว?")){await qDel(i);await qLoad()}}
+ else if(r=="rvok")rvSave();
+ else if(r=="rvcancel"){if(rvIdx>=0||confirm("ยกเลิก? ข้อมูลที่ AI อ่านจะไม่ถูกบันทึก (รูปยังอยู่ในคิว ลบได้ในหน้าสแกน)")){const bk=rvIdx>=0?"money":"scan";rv=null;rvIdx=-1;view=bk;if(bk=="scan")qLoad();draw();scrollTo(0,0)}}
+ else if(r=="rescan"){const q=rv&&rv.qid;if(q&&confirm("ให้ AI อ่านใหม่? ข้อมูลที่แก้ไว้จะหายนะ")){rv=null;runQ(q)}}
+ else if(r=="riadd"){rv.items.push({name_original:"",name_thai:"",quantity:1,unit_price:"",line_total:""});draw()}
+ else if(r=="ridel"){rv.items.splice(+i,1);draw()}
+ else if(r=="zoom"){if(rvImg){lbL=[rvImg];lbN=0;draw()}}
+ else if(r=="rcv")rcOpen(+i);
+ else if(r=="rcdel")rcDel(+i);
+ else if(r=="csv"||r=="xls")expo(r);
+ else if(r=="padd"){const v=$("#pnew").value.trim();if(!v)return;t.pays=t.pays||[...PAY];if(!t.pays.includes(v))t.pays.push(v);save();draw()}
+ else if(r=="pdel"){t.pays=t.pays||[...PAY];if(confirm("ลบวิธีจ่าย \""+t.pays[+i]+"\"? (รายการเก่าที่เคยเลือกไว้ยังอยู่)")){t.pays.splice(+i,1);save();draw()}}});
+document.addEventListener("input",e=>{const d=e.target.dataset;if(!d)return;if(d.rv&&rv){rv[d.rv]=e.target.value;if(d.rv=="cur")draw();else rvUpd();if(d.rv=="store"||d.rv=="date"||d.rv=="total"){dupCheck()}}
+ else if(d.ri&&rv){const[k,f]=d.ri.split("|"),it=rv.items[+k];it[f]=e.target.value;if(f=="name_thai")it.uncertain=false;rvUpd()}
+ else if(d.rate){const t=T();t.rates=t.rates||{};t.rates[d.rate]=N(e.target.value);save()}});
+document.addEventListener("change",e=>{const d=e.target.dataset;if(d&&d.scan){const f=[...e.target.files];e.target.value="";if(f.length)onFiles(f)}else if(d&&(d.rv=="cur"||d.rv=="cat"||d.rv=="pay")&&rv){draw()}});
+window.addEventListener("online",()=>{if(view=="scan"){qLoad().then(()=>{if(qList.length&&!rvBusy&&!rv)runQ(qList[0].id)})}else draw()});
+window.addEventListener("offline",()=>{if(view=="scan")draw()});
 // ===== ล็อกหน้าด้วยรหัส 4 หลัก =====
 const PINH="29ip8o9nsa1",hs=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36)},pinOK=p=>hs("tripbook:"+p)==PINH;
 let pin="",bad=0;const isOpen=()=>{try{return sessionStorage.getItem("tripOK")=="1"}catch(e){return false}};
 function lockDraw(){const L=$("#lock"),o=isOpen();document.body.classList.toggle("locked",!o);L.style.display=o?"none":"flex";if(o)return;
  L.innerHTML=`<div class="lk ${bad?"shake":""}"><div style="font-size:40px">🌸</div><h2>สมุดทริป Tum + Ann</h2><div class="sub">ใส่รหัส 4 หลัก</div><div class="dots">${[0,1,2,3].map(i=>`<i class="${i<pin.length?"on":""}"></i>`).join("")}</div><div class="pad">${[1,2,3,4,5,6,7,8,9,"",0,"⌫"].map(d=>d===""?"<span></span>":`<button data-lk="${d=="⌫"?"b":d}">${d}</button>`).join("")}</div>${bad?'<div class="sub" style="margin-top:12px;color:#c0306f">รหัสไม่ถูกต้อง ลองใหม่นะ</div>':""}</div>`}
 function pinKey(d){if(isOpen())return;bad=0;if(d=="b")pin=pin.slice(0,-1);else if(pin.length<4)pin+=d;
- if(pin.length==4){if(pinOK(pin)){try{sessionStorage.setItem("tripOK","1")}catch(e){}pin="";lockDraw();return}pin="";bad=1}lockDraw();if(bad)setTimeout(()=>{bad=0},400)}
+ if(pin.length==4){if(pinOK(pin)){try{sessionStorage.setItem("tripOK","1");sessionStorage.setItem("tripPin",pin)}catch(e){}pin="";lockDraw();return}pin="";bad=1}lockDraw();if(bad)setTimeout(()=>{bad=0},400)}
 document.addEventListener("click",e=>{const b=e.target.closest?.("[data-lk]");if(b)pinKey(b.dataset.lk)});
 document.addEventListener("keydown",e=>{if(isOpen())return;if(/^\d$/.test(e.key))pinKey(e.key);else if(e.key=="Backspace")pinKey("b")});
 lockDraw();

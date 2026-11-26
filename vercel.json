@@ -1,0 +1,5 @@
+{
+  "functions": {
+    "api/receipt.js": { "maxDuration": 60 }
+  }
+}
