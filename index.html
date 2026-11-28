@@ -537,7 +537,7 @@ document.addEventListener("change",e=>{const d=e.target.dataset;if(d&&d.scan){co
 window.addEventListener("online",()=>{if(view=="scan"){qLoad().then(()=>{if(qList.length&&!rvBusy&&!rv)runQ(qList[0].id)})}else draw()});
 window.addEventListener("offline",()=>{if(view=="scan")draw()});
 // ===== ตู้เสื้อผ้า & ชุดรายวัน =====
-const CCAT=["เสื้อโค้ท","เสื้อไหมพรม","เสื้อ","กระโปรง/กางเกง","กระเป๋า","รองเท้า","หมวก","ผ้าพันคอ","ถุงมือ","อื่นๆ"],CL=()=>S.closet||(S.closet=[]);
+const CCAT=["เสื้อโค้ท","เสื้อไหมพรม","เสื้อ","กระโปรง/กางเกง","กระเป๋า","รองเท้า","หมวก","ผ้าพันคอ","ถุงมือ","อื่นๆ"],CL=()=>{(S.ccat||[]).forEach(c=>{if(!CCAT.includes(c))CCAT.push(c)});return S.closet||(S.closet=[])};
 let fm=null,cfil="",pickCat="",fdg=null;
 const tmpS=x=>(x.hi===""||x.hi==null?"–":x.hi+"°")+"/"+(x.lo===""||x.lo==null?"–":x.lo+"°");
 function migFits(t){let ch=0;t.days.forEach(d=>{if(!d.id){d.id=uid();ch=1}if(!d.fits){d.fits=[];const pk="wear-"+d.id;if((d.wear||"").trim()||(P[t.id+"|"+pk]||[]).length)d.fits.push({id:uid(),n:"ชุดวันนี้",tx:d.wear||"",pk,it:[]});ch=1}
@@ -590,6 +590,7 @@ document.addEventListener("click",e=>{if(fm&&e.target.dataset&&e.target.dataset.
  else if(a=="onew"){const id=uid();OL().push({id,n:"",pk:"~lib|"+id,pc:[]});fm={k:"oed",o:id}}
  else if(a=="oed")fm={k:"oed",o:i}
  else if(a=="ofil")ofil=i
+ else if(a=="ccadd"){const v=(prompt("ชื่อหมวดใหม่ เช่น ชุดเซท")||"").trim();if(!v)return;CL();if(!CCAT.includes(v)){(S.ccat||(S.ccat=[])).push(v);CCAT.push(v)}ofil=v;save()}
  else if(a=="otog"){const ex=d.fits.findIndex(f=>f.lib==i);if(ex>=0)d.fits.splice(ex,1);else{const o=OL().find(z=>z.id==i);if(o)d.fits.push(libFit(o))}}
  else if(a=="oaddpc")OL().find(z=>z.id==fm.o).pc.push({c:"เสื้อโค้ท",n:""})
  else if(a=="odelpc")OL().find(z=>z.id==fm.o).pc.splice(+i,1)
@@ -627,7 +628,7 @@ document.addEventListener("touchstart",e=>{if((view!="plan"&&view!="outfit")||lb
 document.addEventListener("touchend",e=>{if(!sw)return;const c=e.changedTouches[0],dx=c.clientX-sw.x,dy=c.clientY-sw.y;sw=null;if(Math.abs(dx)>70&&Math.abs(dy)<50&&Math.abs(dx)>Math.abs(dy)*2)goDay(dx<0?1:-1)});
 document.addEventListener("keydown",e=>{if((view!="plan"&&view!="outfit")||lbL.length||fm||edit||ed||/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||""))return;if(e.key=="ArrowRight")goDay(1);else if(e.key=="ArrowLeft")goDay(-1)});
 // ===== คลังชุด + หน้าจัดชุดรายวัน =====
-const PI={"เสื้อโค้ท":"🧥","เสื้อไหมพรม":"🧶","เสื้อ":"👚","กระโปรง/กางเกง":"👖","กระเป๋า":"👜","รองเท้า":"👢","หมวก":"🧢","ผ้าพันคอ":"🧣","ถุงมือ":"🧤","อื่นๆ":"✨"},OL=()=>S.outfits||(S.outfits=[]),WD=["อา","จ","อ","พ","พฤ","ศ","ส"];
+const PI0={"เสื้อโค้ท":"🧥","เสื้อไหมพรม":"🧶","เสื้อ":"👚","กระโปรง/กางเกง":"👖","กระเป๋า":"👜","รองเท้า":"👢","หมวก":"🧢","ผ้าพันคอ":"🧣","ถุงมือ":"🧤","อื่นๆ":"✨"},OL=()=>S.outfits||(S.outfits=[]),WD=["อา","จ","อ","พ","พฤ","ศ","ส"];
 let ofil="";
 const wday=(t,i)=>{const d=new Date(t.start+"T00:00");if(isNaN(d))return"";d.setDate(d.getDate()+i);return WD[d.getDay()]},ofirst=pk=>(P[PK(pk)]||[])[0],libFit=o=>({id:uid(),n:o.n,tx:"",pk:o.pk,it:[],lib:o.id});
 function dayCards(t){return `<div class="tabs stk dcs" id="dtabs">${t.days.map((x,i)=>`<button class="dcard ${i==di?"on":""}" data-pd="${i}" data-f="pday" data-i="${i}"><b>วันที่ ${i+1}</b><span>${esc(x.date)}${wday(t,i)?" ("+wday(t,i)+")":""}</span><em>🌡 ${tmpS(x)}</em>${(x.fits||[]).length?`<u>${x.fits.length} ชุด</u>`:"<u class='z'>ยังไม่มีชุด</u>"}</button>`).join("")}<button class="dcard add" data-f="paddday">＋<br>เพิ่มวัน</button></div>`}
@@ -636,7 +637,7 @@ function fitPanel(d,k,t){const f=d.fits[k],o=OL().find(z=>z.id==f.lib),ph=ofirst
  <div class="fpg"><div class="fph">${ph?`<img src="${ph.s}" alt="" data-a="lb" data-x="${esc(f.pk)}" data-y="0">`:"<i>👗</i>"}</div><div class="fpd"><b>รายละเอียดชุด</b>${o.pc.length?o.pc.map(p=>`<div class="pci"><i>${PI[p.c]||"✨"}</i><span>${esc(p.n||p.c)}${p.n?`<small>${esc(p.c)}</small>`:""}</span></div>`).join(""):'<div class="sub">ยังไม่ได้ใส่รายการชิ้น (กด ✎ ที่ชุดในคลัง)</div>'}</div></div>
  <textarea rows="2" data-b="days.${di}.fits.${k}.tx" placeholder="โน้ตวันนี้ เช่น ทำผมลอน ใส่ถุงมือเพิ่ม">${esc(f.tx)}</textarea>
  <div class="fa"><button class="x" data-f="fmv" data-i="${k}">↔ ย้ายไปวันที่…</button><button class="x" data-f="fcp" data-i="${k}">⧉ คัดลอกไปวันที่…</button><button class="x" data-f="fdel" data-i="${k}">🗑 เอาออกจากวันนี้</button></div></div>`}
-let afit=0;
+const PI=new Proxy(PI0,{get:(t,k)=>t[k]||"🏷"});let afit=0;
 const itemTile=c=>{const d=T().days[di],on=(d.fits[afit]||{it:[]}).it.includes(c.id),ph=(P["closet|"+c.id]||[])[0];return `<div class="oc ${on?"on":""}" data-f="itog" data-i="${c.id}"><div class="op">${ph?`<img src="${ph.s}" alt="">`:`<i>${PI[c.cat]||"👚"}</i>`}<span class="ck">✓</span><span class="og" data-og="${c.id}" data-f="nop" title="ลากไปวางบนการ์ดวัน">⠿</span><button class="oe" data-f="cdel" data-i="${c.id}" title="ลบออกจากตู้">🗑</button></div>${c.n?`<b data-f="crn" data-i="${c.id}">${esc(c.n)}</b>`:`<b class="nn" data-f="crn" data-i="${c.id}">＋ ชื่อ</b>`}</div>`};
 function fitPanel2(d,k,t){const f=d.fits[k],act=k==afit,ids=f.it.filter(id=>CL().some(c=>c.id==id));
  return `<div class="fp ${act?"act":""}">${d.fits.length>1?`<div class="fh2"><b>ชุดที่ ${k+1}</b>${act?'<span class="sub" style="color:var(--dp);font-weight:700">✓ กำลังเลือก</span>':`<button class="x" data-f="act" data-i="${k}">เลือกชิ้นใส่ชุดนี้</button>`}</div>`:""}
@@ -650,7 +651,7 @@ function outfitV(){const t=T(),D=t.days;if(!D.length)return `<button class="back
  return `<div class="hero"><span class="vt">衣装</span><h1>จัดเสื้อผ้าไปเที่ยว 👗</h1><p>📍 ${esc(t.dest)} · ${fd(t.start,1)} – ${fd(t.end,1)} (${D.length} วัน)${tp.length?` · 🌡 ${mn}° – ${mx}°C`:""}</p></div>
  ${dayCards(t)}
  <div class="pgrid"><div class="pl"><div class="card"><h2 style="margin:0">🧺 ตู้เสื้อผ้า <span class="sub">(เลือกหมวด แล้วแตะรูปที่จะใส่)</span></h2>
-  <div class="tabs" style="margin-top:8px"><button data-f="ofil" data-i="" class="${ofil?"":"on"}">ทั้งหมด (${L.length})</button>${CCAT.map(c=>`<button data-f="ofil" data-i="${c}" class="${ofil==c?"on":""}">${PI[c]} ${c} (${L.filter(x=>x.cat==c).length})</button>`).join("")}</div>
+  <div class="tabs" style="margin-top:8px"><button data-f="ofil" data-i="" class="${ofil?"":"on"}">ทั้งหมด (${L.length})</button>${CCAT.map(c=>`<button data-f="ofil" data-i="${c}" class="${ofil==c?"on":""}">${PI[c]} ${c} (${L.filter(x=>x.cat==c).length})</button>`).join("")}<button data-f="ccadd" title="เพิ่มหมวดใหม่">＋ หมวด</button></div>
   <div class="addrow"><select id="oc">${CCAT.map(c=>`<option ${c==(ofil||"เสื้อโค้ท")?"selected":""}>${c}</option>`).join("")}</select><label class="btn" style="padding:6px 14px">📷 เพิ่มรูปเข้าหมวดนี้<input type="file" accept="image/*" multiple hidden data-phg="new"></label></div>
   <div class="sub">เลือกได้หลายรูปพร้อมกัน ทุกรูปเข้าหมวดที่เลือก ไม่ต้องตั้งชื่อ</div>
   ${shown.length?`<div class="ogrid">${shown.map(itemTile).join("")}</div>`:`<div class="sub" style="margin:10px 0">${ofil?"ยังไม่มีรูปในหมวด “"+ofil+"” กดปุ่มเพิ่มรูปด้านบนได้เลย":"ตู้ยังว่างอยู่ เลือกหมวดแล้วเพิ่มรูปเสื้อผ้าได้เลย"}</div>`}
