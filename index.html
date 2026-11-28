@@ -127,7 +127,7 @@ body.locked .app,body.locked nav{visibility:hidden}
 .fpd{background:#fff;border:2px solid var(--ln);border-radius:16px;padding:8px 10px;font-size:14px}.fpd>b{display:block;margin-bottom:4px}.pci{display:flex;gap:6px;align-items:center;padding:4px 0;border-top:1px dashed var(--ln)}.pci i{font-style:normal;font-size:18px}.pci small{display:block;opacity:.6;font-size:11px}.fa{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.fp textarea{width:100%;box-sizing:border-box;border:2.5px solid var(--pk);border-radius:16px;padding:8px 12px;font:inherit;background:#fff;color:var(--ink)}
 .fp.act{border-color:var(--dp);box-shadow:0 0 0 2px var(--ln)}.pgx{margin-top:8px}.pc{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}.pt{position:relative;width:72px;text-align:center}.pt img,.pt i{display:grid;place-items:center;width:72px;height:96px;object-fit:cover;border-radius:12px;border:2px solid var(--pk);background:var(--bg);font-style:normal;font-size:26px;cursor:zoom-in}.pt .x{position:absolute;top:2px;right:2px;padding:0 6px;font-size:12px}.pt small{display:block;font-size:11px;line-height:1.1;margin-top:2px;word-break:break-word}
 .addrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 4px}.addrow select{flex:1;min-width:130px;font:inherit;border:2.5px solid var(--pk);border-radius:16px;padding:7px 10px;background:#fff;color:var(--ink)}.oc b.nn{opacity:.4;font-weight:400}
-</style>
+.mini{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.mt{position:relative;width:54px}.mt img,.mt i{display:grid;place-items:center;width:54px;height:68px;object-fit:cover;border-radius:10px;border:2px solid var(--pk);background:var(--bg);font-style:normal;font-size:22px;cursor:zoom-in}.mt .x{position:absolute;top:1px;right:1px;padding:0 5px;font-size:11px;line-height:16px}.fh2{display:flex;align-items:center;gap:8px;justify-content:space-between}.fp .fa{margin-top:8px}</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute"><defs>
@@ -265,7 +265,7 @@ TA=(p,l,ph="")=>`<label class="fl"><span>${l}</span><textarea rows="4" data-b="$
 SEL=(p,l,o)=>{const v=get(T(),p)??"";return `<label class="fl"><span>${l}</span><select data-b="${p}"><option value="">เลือก</option>${o.map(x=>`<option ${x==v?"selected":""}>${esc(x)}</option>`).join("")}</select></label>`},
 two=(a,b)=>`<div class="two">${a}${b}</div>`,kv=(l,v)=>v||v===0?`<div class="kv"><span>${l}</span><b>${esc(v)}</b></div>`:"",
 PAY=["บัตรเครดิต","เงินสด","YouTrip","โอน/พร้อมเพย์"];
-const NAV=[["home","🌸","ทริป"],["plan","🚆","แพลน"],["pack","🧳","จัดกระเป๋า"],["shop","🛍","ช้อป"],["food","🍡","กิน"],["album","📷","อัลบั้ม"],["money","🐷","ใช้จ่าย"]];
+const NAV=[["home","🌸","ทริป"],["plan","🚆","แพลน"],["outfit","👗","ตู้เสื้อผ้า"],["pack","🧳","จัดกระเป๋า"],["shop","🛍","ช้อป"],["food","🍡","กิน"],["album","📷","อัลบั้ม"],["money","🐷","ใช้จ่าย"]];
 
 // ===== ค่าใช้จ่าย (รวมจากฟอร์ม + ที่จดเอง) =====
 function allX(){const t=T(),f=t.fl,h=t.ht,r=[],a=(g,n,y,c="THB")=>{if(N(y)>0)r.push({g,n,y:N(y),c,auto:1})};
@@ -312,7 +312,7 @@ function sortDay(t,i){const d=t.days[i],f=d.items.map((s,j)=>[s,!!t.c["st"+i+"-"
 function plan(){const t=T(),D=t.days;if(!D.length)return `<div class="card"><h2>ยังไม่มีวันเที่ยว</h2><button class="btn" data-a="addday">＋ เพิ่มวันเที่ยว</button></div>`;
  di=Math.min(di,D.length-1);const d=D[di],b0=`days.${di}`;let ch=migFits(t);if(!d.id){d.id=uid();ch=1}d.items.forEach(s=>{if(!s.id){s.id=uid();ch=1}});if(ch)save();if(!edit&&sortDay(t,di))save();
  return `<div class="tabs stk" id="dtabs">${D.map((x,i)=>`<button data-a="day" data-x="${i}" class="${i==di?"on":""}">Day${i+1} · ${esc(x.date)}</button>`).join("")}<button data-a="addday">＋ วัน</button></div>
- <div class="card"><h2>❄ อุณหภูมิ</h2>${two(F(b0+".hi","สูงสุด °C","6","number"),F(b0+".lo","ต่ำสุด °C","-2","number"))}${F(b0+".date","วันที่","22/12")}</div>${fitsBlock(d,t)}
+ <div class="card"><h2>❄ อุณหภูมิ</h2>${two(F(b0+".hi","สูงสุด °C","6","number"),F(b0+".lo","ต่ำสุด °C","-2","number"))}${F(b0+".date","วันที่","22/12")}</div>
  <div class="tabs" style="padding-bottom:8px"><button data-a="mode" data-x="ref" class="${md()=="ref"?"on":""}">🗺 ก่อนไป · รูปอ้างอิง</button><button data-a="mode" data-x="real" class="${md()=="real"?"on":""}">📸 หลังไป · รูปจริง</button></div>
  <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap"><button class="btn" data-a="edit">${edit?"✓ เสร็จ":"✎ แก้ตารางเวลา"}</button><button class="btn" data-a="additem">＋ เพิ่มจุดหมาย</button>${edit?'<button class="x" data-a="delday">ลบวันนี้</button>':""}</div>
  <div class="tl">${d.items.map((s,j)=>{const k="st"+di+"-"+j,b=`${b0}.items.${j}`;return edit?`<div class="st">${two(F(b+".t","เวลา","09:00"),F(b+".p","ไปที่ไหน"))}${F(b+".n","โน้ต")}${F(b+".r","วิธีไป / สายรถไฟ")}${F(b+".m","📍 ลิงก์ Google Maps หรือชื่อสถานที่","วางลิงก์แผนที่ (ไม่ใส่ก็ค้นจากชื่อที่ไปให้)")}<button class="x" data-a="delitem" data-x="${j}">ลบจุดนี้ ×</button></div>`:
@@ -367,7 +367,7 @@ function hotel(){const t=T(),h=(k,l,p,y)=>F("ht."+k,l,p,y);
 const htot=()=>{const e=$("#htot");if(e)e.textContent=`รวม ¥${fmt(hotelYen())} ≈ ฿${fmt(hotelYen()*T().rate)}`};
 function draw(){const m={lib,new:newf,home,plan,flight,hotel,closet:closetV,outfit:outfitV,scan,rv:review,rep,pack:()=>lists("pack","p:"),shop:()=>lists("shop","s:"),food:()=>lists("food","f:"),album,money};
  $("#nav").style.display=view=="lib"||view=="new"?"none":"flex";
- $("#nav").innerHTML=NAV.map(n=>`<button data-a="v" data-x="${n[0]}" class="${n[0]==view||(n[0]=="plan"&&(view=="closet"||view=="outfit"))||(n[0]=="money"&&/^(scan|rv|rep)$/.test(view))?"on":""}"><i>${n[1]}</i>${n[2]}</button>`).join("");
+ $("#nav").innerHTML=NAV.map(n=>`<button data-a="v" data-x="${n[0]}" class="${n[0]==view||(n[0]=="outfit"&&view=="closet")||(n[0]=="money"&&/^(scan|rv|rep)$/.test(view))?"on":""}"><i>${n[1]}</i>${n[2]}</button>`).join("");
  $("#app").innerHTML=m[view]()+'<div style="height:100px"></div>'+(lbL.length?`<div class="lbx" data-a="lbx"><img src="${lbL[lbN]}" alt=""><div class="lbc">${lbN+1} / ${lbL.length}</div>${lbL.length>1?'<button class="lbn l" data-a="lbp">‹</button><button class="lbn r" data-a="lbnx">›</button>':""}</div>`:"")+(ed?edModal():"")+(fm?fitModal():"");$("#app").classList.toggle("wide",view=="outfit");htot()}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const{a,x,y,z}=b.dataset,t=S.cur?T():null,pv=()=>b.previousElementSibling.value.trim();let top=0;
  if(a=="open"){S.cur=x;view="home";di=0;edit=0;hdr=0;top=1}
@@ -638,18 +638,16 @@ function fitPanel(d,k,t){const f=d.fits[k],o=OL().find(z=>z.id==f.lib),ph=ofirst
  <div class="fa"><button class="x" data-f="fmv" data-i="${k}">↔ ย้ายไปวันที่…</button><button class="x" data-f="fcp" data-i="${k}">⧉ คัดลอกไปวันที่…</button><button class="x" data-f="fdel" data-i="${k}">🗑 เอาออกจากวันนี้</button></div></div>`}
 let afit=0;
 const itemTile=c=>{const d=T().days[di],on=(d.fits[afit]||{it:[]}).it.includes(c.id),ph=(P["closet|"+c.id]||[])[0];return `<div class="oc ${on?"on":""}" data-f="itog" data-i="${c.id}"><div class="op">${ph?`<img src="${ph.s}" alt="">`:`<i>${PI[c.cat]||"👚"}</i>`}<span class="ck">✓</span><span class="og" data-og="${c.id}" data-f="nop" title="ลากไปวางบนการ์ดวัน">⠿</span><button class="oe" data-f="cdel" data-i="${c.id}" title="ลบออกจากตู้">🗑</button></div>${c.n?`<b data-f="crn" data-i="${c.id}">${esc(c.n)}</b>`:`<b class="nn" data-f="crn" data-i="${c.id}">＋ ชื่อ</b>`}</div>`};
-function fitPanel2(d,k,t){const f=d.fits[k],act=k==afit,b=`days.${di}.fits.${k}`,ids=f.it.filter(id=>CL().some(c=>c.id==id)),gs=CCAT.filter(c=>ids.some(id=>CL().find(z=>z.id==id).cat==c));
- return `<div class="fp ${act?"act":""}"><div class="fh"><span class="grip" data-grip="${k}" title="ลากไปวางบนการ์ดวัน">⠿</span><input type="text" class="fn" data-b="${b}.n" value="${esc(f.n)}" placeholder="ชื่อชุด (ไม่ต้องใส่ก็ได้)"></div>
- ${d.fits.length>1?(act?'<div class="sub" style="color:var(--dp);font-weight:700;margin-top:4px">✓ กำลังเลือกชิ้นใส่ชุดนี้</div>':`<button class="x" data-f="act" data-i="${k}" style="margin-top:6px">เลือกชิ้นใส่ชุดนี้</button>`):""}
- ${gs.length?gs.map(g=>`<div class="pgx"><div class="sub">${PI[g]} ${g}</div><div class="pc">${ids.filter(id=>CL().find(z=>z.id==id).cat==g).map(id=>{const c=CL().find(z=>z.id==id),ph=(P["closet|"+id]||[])[0];return `<div class="pt">${ph?`<img src="${ph.s}" alt="" data-f="cz" data-i="${id}">`:`<i>${PI[g]}</i>`}<button class="x" data-f="fitrm" data-i="${k}" data-j="${id}">×</button>${c.n?`<small>${esc(c.n)}</small>`:""}</div>`}).join("")}</div></div>`).join(""):'<div class="sub" style="margin:8px 0">ยังไม่ได้เลือกชิ้น แตะรูปจากตู้เสื้อผ้าได้เลย</div>'}
- <textarea rows="2" data-b="${b}.tx" placeholder="โน้ต/รายละเอียด เช่น ทำผมลอน ใส่ถุงมือเพิ่ม">${esc(f.tx)}</textarea>
- <div class="wearp"><div class="sub" style="margin-top:6px">📷 รูปชุดที่แต่งจริง (ไม่บังคับ)</div>${strip(f.pk)}</div>
- <div class="fa"><button class="x" data-f="fmv" data-i="${k}">↔ ย้ายไปวันที่…</button><button class="x" data-f="fcp" data-i="${k}">⧉ คัดลอกไปวันที่…</button><button class="x" data-f="fdel" data-i="${k}">🗑 ลบชุดนี้</button></div></div>`}
+function fitPanel2(d,k,t){const f=d.fits[k],act=k==afit,ids=f.it.filter(id=>CL().some(c=>c.id==id));
+ return `<div class="fp ${act?"act":""}">${d.fits.length>1?`<div class="fh2"><b>ชุดที่ ${k+1}</b>${act?'<span class="sub" style="color:var(--dp);font-weight:700">✓ กำลังเลือก</span>':`<button class="x" data-f="act" data-i="${k}">เลือกชิ้นใส่ชุดนี้</button>`}</div>`:""}
+ <div class="mini">${ids.length?ids.map(id=>{const c=CL().find(z=>z.id==id),ph=(P["closet|"+id]||[])[0];return `<div class="mt">${ph?`<img src="${ph.s}" alt="" data-f="cz" data-i="${id}">`:`<i>${PI[c.cat]||"👚"}</i>`}<button class="x" data-f="fitrm" data-i="${k}" data-j="${id}">×</button></div>`}).join(""):'<span class="sub">ยังไม่ได้เลือกชิ้น แตะรูปจากตู้ได้เลย</span>'}</div>
+ ${f.n||f.tx?`<div class="sub" style="margin-top:4px">${esc([f.n,f.tx].filter(Boolean).join(" · "))}</div>`:""}
+ <div class="fa"><button class="x" data-f="fmv" data-i="${k}">↔ ย้าย</button><button class="x" data-f="fcp" data-i="${k}">⧉ คัดลอก</button><button class="x" data-f="fdel" data-i="${k}">🗑</button></div></div>`}
 function outfitV(){const t=T(),D=t.days;if(!D.length)return `<button class="back" data-f="cback">‹ กลับ</button><div class="card"><div class="sub">ยังไม่มีวันเที่ยว เพิ่มวันในหน้าแพลนก่อนนะ</div></div>`;
  migFits(t);di=Math.min(di,D.length-1);const d=D[di];afit=Math.max(0,Math.min(afit,d.fits.length-1));
  const tp=D.filter(x=>x.hi!==""&&x.lo!==""&&x.hi!=null&&x.lo!=null),mx=tp.length?Math.max(...tp.map(x=>N(x.hi))):"",mn=tp.length?Math.min(...tp.map(x=>N(x.lo))):"",
  L=CL(),shown=ofil?L.filter(c=>c.cat==ofil):L;
- return `<button class="back" data-f="cback">‹ กลับหน้าแพลน</button><div class="hero"><span class="vt">衣装</span><h1>จัดเสื้อผ้าไปเที่ยว 👗</h1><p>📍 ${esc(t.dest)} · ${fd(t.start,1)} – ${fd(t.end,1)} (${D.length} วัน)${tp.length?` · 🌡 ${mn}° – ${mx}°C`:""}</p></div>
+ return `<div class="hero"><span class="vt">衣装</span><h1>จัดเสื้อผ้าไปเที่ยว 👗</h1><p>📍 ${esc(t.dest)} · ${fd(t.start,1)} – ${fd(t.end,1)} (${D.length} วัน)${tp.length?` · 🌡 ${mn}° – ${mx}°C`:""}</p></div>
  ${dayCards(t)}
  <div class="pgrid"><div class="pl"><div class="card"><h2 style="margin:0">🧺 ตู้เสื้อผ้า <span class="sub">(เลือกหมวด แล้วแตะรูปที่จะใส่)</span></h2>
   <div class="tabs" style="margin-top:8px"><button data-f="ofil" data-i="" class="${ofil?"":"on"}">ทั้งหมด (${L.length})</button>${CCAT.map(c=>`<button data-f="ofil" data-i="${c}" class="${ofil==c?"on":""}">${PI[c]} ${c} (${L.filter(x=>x.cat==c).length})</button>`).join("")}</div>
