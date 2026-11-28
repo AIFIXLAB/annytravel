@@ -109,6 +109,14 @@ body.locked .app,body.locked nav{visibility:hidden}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));background:var(--dp);color:#fff;border-radius:18px;padding:8px 16px;font-weight:700;z-index:40;display:none;box-shadow:0 3px 0 #b8407a}
 .sync{font-size:12px;text-align:center;opacity:.7;margin-top:10px}
 .rcw{background:#fff3cd;border:2px solid #f3d27a;border-radius:14px;padding:8px 12px;margin:8px 0;font-size:14px;line-height:1.5}.rcimg{width:100%;max-height:420px;object-fit:contain;border-radius:14px;border:2px solid var(--pk);background:#fff;margin-top:8px;cursor:zoom-in}.fl input[type=date]{width:100%}input[type=date],input[type=time],#pnew{font:inherit;border:2.5px solid var(--pk);border-radius:16px;padding:8px 12px;background:#fff;color:var(--ink)}.hero{position:relative}
+.tabs.stk{position:sticky;top:0;z-index:6;background:var(--bg);margin:0 -4px;padding:8px 6px 8px}.tabs button.drop{background:var(--ln);border-color:var(--dp);transform:scale(1.12)}
+.fit{border:2px solid var(--ln);border-radius:18px;padding:10px;margin:10px 0;background:#fffafc}.fh{display:flex;gap:6px;align-items:center}.fh .fn{flex:1;min-width:0}.grip{flex:0 0 28px;height:34px;display:grid;place-items:center;font-size:20px;color:var(--dp);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:10px;background:var(--lv)}
+.fit textarea{width:100%;margin-top:6px;box-sizing:border-box;border:2.5px solid var(--pk);border-radius:16px;padding:8px 12px;font:inherit;background:#fff;color:var(--ink)}.fi{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;align-items:center}.fc{display:inline-flex;align-items:center;gap:4px;background:#fff;border:2px solid var(--pk);border-radius:14px;padding:2px 4px 2px 2px;font-size:13px}.fc img,.fc i{width:34px;height:34px;border-radius:10px;object-fit:cover;display:grid;place-items:center;font-style:normal}.fc .x{padding:0 6px}
+.ghost{position:fixed;z-index:60;pointer-events:none;transform:translate(-50%,0);background:var(--dp);color:#fff;border-radius:16px;padding:8px 14px;font:700 14px 'Mali';box-shadow:0 8px 20px rgba(200,60,120,.4);opacity:.95}
+.fmw{position:fixed;inset:0;z-index:22;background:rgba(80,30,60,.45);display:flex;align-items:flex-end;justify-content:center}.fmb{background:var(--cr);width:100%;max-width:560px;max-height:82vh;overflow:auto;border-radius:26px 26px 0 0;padding:16px 16px 28px;border:2.5px solid var(--pk)}.fmb h3{margin:0 0 4px;font-family:'Zen Maru Gothic'}
+.dl{display:grid;gap:8px;margin-top:10px}.dayb{display:flex;align-items:center;gap:8px;border:2.5px solid var(--pk);background:#fff;border-radius:18px;padding:10px 14px;font:700 15px 'Mali';color:var(--ink);cursor:pointer;text-align:left}.dayb span{margin-left:auto;color:var(--dp)}.dayb em{font-style:normal;font-size:12px;opacity:.7}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin:10px 0}.ci{background:var(--cr);border:2px solid var(--pk);border-radius:18px;padding:8px;display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center;font:inherit;color:var(--ink)}.ci.pk{cursor:pointer}.ci.pk.on{border-color:var(--dp);background:var(--ln);box-shadow:0 0 0 3px var(--dp) inset}.ci b{font-size:13px;line-height:1.2;word-break:break-word}.cp{width:100%;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--bg);display:grid;place-items:center;font-size:26px}.cp img{width:100%;height:100%;object-fit:cover;cursor:zoom-in}.cp i{font-style:normal}.cadd{cursor:pointer;display:grid;place-items:center;width:100%;height:100%}
+#app.slL{animation:slL .22s ease-out}#app.slR{animation:slR .22s ease-out}@keyframes slL{from{transform:translateX(36px);opacity:.3}to{transform:none;opacity:1}}@keyframes slR{from{transform:translateX(-36px);opacity:.3}to{transform:none;opacity:1}}
 </style>
 </head>
 <body>
@@ -225,7 +233,7 @@ const toBlobImg=(f,max,q)=>new Promise(r=>{const im=new Image,u=URL.createObject
 async function upBlob(b,tid){const ex=/png/.test(b.type)?"png":/webp/.test(b.type)?"webp":"jpg",path=tid+"/"+uid()+uid()+"."+ex,{error}=await sb.storage.from(BK).upload(path,b,{contentType:b.type||"image/jpeg",cacheControl:"31536000"});
  if(error){lastErr=error.message;return null}return{s:sb.storage.from(BK).getPublicUrl(path).data.publicUrl,p:path}}
 const rmFiles=l=>{const ps=(l||[]).filter(x=>x&&x.p).map(x=>x.p);if(sb&&ps.length)sb.storage.from(BK).remove(ps).catch(()=>{})},dropKey=k=>{rmFiles(P[k]);delete P[k]};
-async function addPhotos(pk,fs){const key=PK(pk),tid=T().id;let loc=0;
+async function addPhotos(pk,fs,gl){const key=gl?pk:PK(pk),tid=gl?"closet":T().id;let loc=0;
  for(let i=0;i<fs.length;i++){toast(`กำลังอัปโหลดรูป ${i+1}/${fs.length}…`);let it=null;
   if(sb){if(!phReady)await initPh();const b=await toBlobImg(fs[i],1280,.78);if(b)it=await upBlob(b,tid)}
   if(it){it.c="";if(pk=="cover"){rmFiles(P[key]);P[key]=[it]}else(P[key]=P[key]||[]).push(it)}
@@ -292,9 +300,9 @@ const mapUrl=s=>/^https?:\/\//i.test(s.m||"")?s.m:"https://www.google.com/maps/s
 const mins=s=>{const m=String(s.t||"").match(/(\d{1,2})\s*[:.]\s*(\d{2})/);return m?+m[1]*60+ +m[2]:1e5};
 function sortDay(t,i){const d=t.days[i],f=d.items.map((s,j)=>[s,!!t.c["st"+i+"-"+j]]),o=d.items.slice();f.sort((a,b)=>mins(a[0])-mins(b[0]));d.items=f.map(x=>x[0]);f.forEach((x,j)=>{if(x[1])t.c["st"+i+"-"+j]=true;else delete t.c["st"+i+"-"+j]});return o.some((s,j)=>s!==d.items[j])}
 function plan(){const t=T(),D=t.days;if(!D.length)return `<div class="card"><h2>ยังไม่มีวันเที่ยว</h2><button class="btn" data-a="addday">＋ เพิ่มวันเที่ยว</button></div>`;
- di=Math.min(di,D.length-1);const d=D[di],b0=`days.${di}`;let ch=0;if(!d.id){d.id=uid();ch=1}d.items.forEach(s=>{if(!s.id){s.id=uid();ch=1}});if(ch)save();if(!edit&&sortDay(t,di))save();
- return `<div class="tabs">${D.map((x,i)=>`<button data-a="day" data-x="${i}" class="${i==di?"on":""}">Day${i+1} · ${esc(x.date)}</button>`).join("")}<button data-a="addday">＋ วัน</button></div>
- <div class="card"><h2>❄ อุณหภูมิ & ชุด</h2>${two(F(b0+".hi","สูงสุด °C","6","number"),F(b0+".lo","ต่ำสุด °C","-2","number"))}${F(b0+".date","วันที่","22/12")}${TA(b0+".wear","ชุดวันนี้","พิมพ์ได้ยาวๆ เช่น โค้ท เสื้อ กระโปรง รองเท้า ถุงมือ")}<div class="wearp"><div class="row" style="border:0;padding:4px 0;align-items:center"><b style="flex:1">👗 รูปชุดวันนี้</b><label class="plus" title="เพิ่มรูปชุด">＋<input type="file" accept="image/*" multiple hidden data-ph="wear-${d.id}"></label></div>${strip("wear-"+d.id,1)}</div></div>
+ di=Math.min(di,D.length-1);const d=D[di],b0=`days.${di}`;let ch=migFits(t);if(!d.id){d.id=uid();ch=1}d.items.forEach(s=>{if(!s.id){s.id=uid();ch=1}});if(ch)save();if(!edit&&sortDay(t,di))save();
+ return `<div class="tabs stk" id="dtabs">${D.map((x,i)=>`<button data-a="day" data-x="${i}" class="${i==di?"on":""}">Day${i+1} · ${esc(x.date)}</button>`).join("")}<button data-a="addday">＋ วัน</button></div>
+ <div class="card"><h2>❄ อุณหภูมิ</h2>${two(F(b0+".hi","สูงสุด °C","6","number"),F(b0+".lo","ต่ำสุด °C","-2","number"))}${F(b0+".date","วันที่","22/12")}</div>${fitsBlock(d,t)}
  <div class="tabs" style="padding-bottom:8px"><button data-a="mode" data-x="ref" class="${md()=="ref"?"on":""}">🗺 ก่อนไป · รูปอ้างอิง</button><button data-a="mode" data-x="real" class="${md()=="real"?"on":""}">📸 หลังไป · รูปจริง</button></div>
  <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap"><button class="btn" data-a="edit">${edit?"✓ เสร็จ":"✎ แก้ตารางเวลา"}</button><button class="btn" data-a="additem">＋ เพิ่มจุดหมาย</button>${edit?'<button class="x" data-a="delday">ลบวันนี้</button>':""}</div>
  <div class="tl">${d.items.map((s,j)=>{const k="st"+di+"-"+j,b=`${b0}.items.${j}`;return edit?`<div class="st">${two(F(b+".t","เวลา","09:00"),F(b+".p","ไปที่ไหน"))}${F(b+".n","โน้ต")}${F(b+".r","วิธีไป / สายรถไฟ")}${F(b+".m","📍 ลิงก์ Google Maps หรือชื่อสถานที่","วางลิงก์แผนที่ (ไม่ใส่ก็ค้นจากชื่อที่ไปให้)")}<button class="x" data-a="delitem" data-x="${j}">ลบจุดนี้ ×</button></div>`:
@@ -347,10 +355,10 @@ function hotel(){const t=T(),h=(k,l,p,y)=>F("ht."+k,l,p,y);
  <div class="card"><h2>💴 ราคา & การจ่าย</h2>${two(h("nights","จำนวนคืน","6","number"),h("perNight","ราคาต่อคืน (เยน)","0","number"))}<div class="tot" id="htot"></div>
  ${h("paidThb","ยอดที่รูดบัตรจริง (บาท) ถ้ามี","ใส่แล้วใช้ยอดนี้แทน","number")}${h("card","จ่ายผ่านบัตรอะไร","SCB, YouTrip")}${h("note","หมายเหตุ","")}</div>`}
 const htot=()=>{const e=$("#htot");if(e)e.textContent=`รวม ¥${fmt(hotelYen())} ≈ ฿${fmt(hotelYen()*T().rate)}`};
-function draw(){const m={lib,new:newf,home,plan,flight,hotel,scan,rv:review,rep,pack:()=>lists("pack","p:"),shop:()=>lists("shop","s:"),food:()=>lists("food","f:"),album,money};
+function draw(){const m={lib,new:newf,home,plan,flight,hotel,closet:closetV,scan,rv:review,rep,pack:()=>lists("pack","p:"),shop:()=>lists("shop","s:"),food:()=>lists("food","f:"),album,money};
  $("#nav").style.display=view=="lib"||view=="new"?"none":"flex";
- $("#nav").innerHTML=NAV.map(n=>`<button data-a="v" data-x="${n[0]}" class="${n[0]==view||(n[0]=="money"&&/^(scan|rv|rep)$/.test(view))?"on":""}"><i>${n[1]}</i>${n[2]}</button>`).join("");
- $("#app").innerHTML=m[view]()+'<div style="height:100px"></div>'+(lbL.length?`<div class="lbx" data-a="lbx"><img src="${lbL[lbN]}" alt=""><div class="lbc">${lbN+1} / ${lbL.length}</div>${lbL.length>1?'<button class="lbn l" data-a="lbp">‹</button><button class="lbn r" data-a="lbnx">›</button>':""}</div>`:"")+(ed?edModal():"");htot()}
+ $("#nav").innerHTML=NAV.map(n=>`<button data-a="v" data-x="${n[0]}" class="${n[0]==view||(n[0]=="plan"&&view=="closet")||(n[0]=="money"&&/^(scan|rv|rep)$/.test(view))?"on":""}"><i>${n[1]}</i>${n[2]}</button>`).join("");
+ $("#app").innerHTML=m[view]()+'<div style="height:100px"></div>'+(lbL.length?`<div class="lbx" data-a="lbx"><img src="${lbL[lbN]}" alt=""><div class="lbc">${lbN+1} / ${lbL.length}</div>${lbL.length>1?'<button class="lbn l" data-a="lbp">‹</button><button class="lbn r" data-a="lbnx">›</button>':""}</div>`:"")+(ed?edModal():"")+(fm?fitModal():"");htot()}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const{a,x,y,z}=b.dataset,t=S.cur?T():null,pv=()=>b.previousElementSibling.value.trim();let top=0;
  if(a=="open"){S.cur=x;view="home";di=0;edit=0;hdr=0;top=1}
  else if(a=="v"){view=x;top=1}
@@ -376,7 +384,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
  else if(a=="deltrip"){if(!confirm("ลบทริปนี้ถาวร?"))return;Object.keys(P).filter(k=>k.startsWith(S.cur+"|")).forEach(dropKey);savePh();S.trips=S.trips.filter(q=>q.id!=S.cur);S.cur=null;view="lib";top=1}
  else if(a=="day"){sortDay(t,di);di=+x}
  else if(a=="addday"){const d=new Date(t.start+"T00:00");d.setDate(d.getDate()+t.days.length);t.days.push({date:isNaN(d)?"":d.getDate()+"/"+(d.getMonth()+1),hi:"",lo:"",wear:"",items:[]});di=t.days.length-1;edit=1}
- else if(a=="delday"){if(!confirm("ลบวันนี้?"))return;const dd=t.days[di];dropKey(PK("wear-"+dd.id));dd.items.forEach(q=>["ref","real"].forEach(m=>dropKey(PK("st-"+q.id+"-"+m))));savePh();t.days.splice(di,1);di=Math.max(0,di-1)}
+ else if(a=="delday"){if(!confirm("ลบวันนี้?"))return;const dd=t.days[di];fitsDrop(t,dd);dd.items.forEach(q=>["ref","real"].forEach(m=>dropKey(PK("st-"+q.id+"-"+m))));savePh();t.days.splice(di,1);di=Math.max(0,di-1)}
  else if(a=="edit")edit=!edit;
  else if(a=="additem"){sortDay(t,di);t.days[di].items.push({id:uid(),t:"",p:"",n:"",r:"",m:""});edit=1}
  else if(a=="delitem")t.days[di].items.splice(+x,1);
@@ -390,7 +398,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
  save();draw();if(top)scrollTo(0,0)});
 document.addEventListener("input",e=>{const ds=e.target.dataset?.desc;if(ds){const n=ds.lastIndexOf("|");P[PK(ds.slice(0,n))][+ds.slice(n+1)].d=e.target.value;savePh();return}const cp_=e.target.dataset?.cap;if(cp_){const n=cp_.lastIndexOf("|");P[PK(cp_.slice(0,n))][+cp_.slice(n+1)].c=e.target.value;savePh();return}const p=e.target.dataset?.b;if(!p)return;const v=e.target.type=="checkbox"?e.target.checked:e.target.value;
  set(T(),p,p=="people"?ppl(v):p=="rate"?N(v)||.23:v);save();htot()});
-document.addEventListener("change",async e=>{if(e.target.dataset?.imp){const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());let n=0;(o.S?.trips||[]).forEach(t=>{if(!S.trips.some(q=>q.id==t.id)){S.trips.push(t);n++}});mergeP(o.P);save();savePh();alert("นำเข้าแล้ว: ทริปใหม่ "+n+" ทริป และรวมรูปจากไฟล์เรียบร้อย");draw()}catch(x){alert("ไฟล์นี้อ่านไม่ได้ ต้องเป็นไฟล์ที่สำรองจากแอปนี้")}e.target.value="";return}const pk=e.target.dataset?.ph;if(pk){const fs=[...e.target.files];e.target.value="";await addPhotos(pk,fs);return}const k=e.target.dataset?.k;if(k){T().c[k]=e.target.checked;save();draw()}});
+document.addEventListener("change",async e=>{if(e.target.dataset?.imp){const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());let n=0;(o.S?.trips||[]).forEach(t=>{if(!S.trips.some(q=>q.id==t.id)){S.trips.push(t);n++}});(o.S?.closet||[]).forEach(c=>{if(!CL().some(z=>z.id==c.id))CL().push(c)});mergeP(o.P);save();savePh();alert("นำเข้าแล้ว: ทริปใหม่ "+n+" ทริป และรวมรูปจากไฟล์เรียบร้อย");draw()}catch(x){alert("ไฟล์นี้อ่านไม่ได้ ต้องเป็นไฟล์ที่สำรองจากแอปนี้")}e.target.value="";return}const pk=e.target.dataset?.ph;if(pk){const fs=[...e.target.files];e.target.value="";await addPhotos(pk,fs);return}const k=e.target.dataset?.k;if(k){T().c[k]=e.target.checked;save();draw()}});
 document.addEventListener("pointerdown",e=>{const el=e.target.closest?.("[data-sk]");if(!el||!ed)return;e.preventDefault();drag={el,n:+el.dataset.sk,r:$("#pw").getBoundingClientRect(),sx:e.clientX,sy:e.clientY,mv:0}});
 document.addEventListener("pointermove",e=>{if(!drag)return;if(Math.abs(e.clientX-drag.sx)+Math.abs(e.clientY-drag.sy)>4)drag.mv=1;if(!drag.mv)return;const st=P[PK(ed[0])][ed[1]].st[drag.n],c=(v,a,b)=>Math.max(a,Math.min(b,v));st.x=c((e.clientX-drag.r.left)/drag.r.width*100,-12,112);st.y=c((e.clientY-drag.r.top)/drag.r.height*100,-12,112);drag.el.style.left=st.x+"%";drag.el.style.top=st.y+"%"});
 const dropSk=()=>{if(!drag)return;const d=drag;drag=null;if(d.mv)savePh();else sel=d.n;draw()};document.addEventListener("pointerup",dropSk);document.addEventListener("pointercancel",dropSk);
@@ -518,6 +526,73 @@ document.addEventListener("input",e=>{const d=e.target.dataset;if(!d)return;if(d
 document.addEventListener("change",e=>{const d=e.target.dataset;if(d&&d.scan){const f=[...e.target.files];e.target.value="";if(f.length)onFiles(f)}else if(d&&(d.rv=="cur"||d.rv=="cat"||d.rv=="pay")&&rv){draw()}});
 window.addEventListener("online",()=>{if(view=="scan"){qLoad().then(()=>{if(qList.length&&!rvBusy&&!rv)runQ(qList[0].id)})}else draw()});
 window.addEventListener("offline",()=>{if(view=="scan")draw()});
+// ===== ตู้เสื้อผ้า & ชุดรายวัน =====
+const CCAT=["เสื้อโค้ท","เสื้อไหมพรม","เสื้อ","กระโปรง/กางเกง","กระเป๋า","รองเท้า","หมวก","ผ้าพันคอ","ถุงมือ","อื่นๆ"],CL=()=>S.closet||(S.closet=[]);
+let fm=null,cfil="",pickCat="",fdg=null;
+const tmpS=x=>(x.hi===""||x.hi==null?"–":x.hi+"°")+"/"+(x.lo===""||x.lo==null?"–":x.lo+"°");
+function migFits(t){let ch=0;t.days.forEach(d=>{if(!d.id){d.id=uid();ch=1}if(!d.fits){d.fits=[];const pk="wear-"+d.id;if((d.wear||"").trim()||(P[t.id+"|"+pk]||[]).length)d.fits.push({id:uid(),n:"ชุดวันนี้",tx:d.wear||"",pk,it:[]});ch=1}
+ else{const lp="wear-"+d.id;if((P[t.id+"|"+lp]||[]).length&&!t.days.some(x=>(x.fits||[]).some(f=>f.pk==lp))){d.fits.push({id:uid(),n:"ชุดวันนี้",tx:"",pk:lp,it:[]});ch=1}}});return ch}
+function fitsDrop(t,dd){const keep=new Set();t.days.forEach(x=>x!==dd&&(x.fits||[]).forEach(f=>keep.add(f.pk)));(dd.fits||[]).forEach(f=>{if(!keep.has(f.pk))dropKey(PK(f.pk))});if(!keep.has("wear-"+dd.id))dropKey(PK("wear-"+dd.id))}
+const fitCard=(d,k,t)=>{const f=d.fits[k],b=`days.${di}.fits.${k}`,sh=t.days.some(x=>(x.fits||[]).some(z=>z!==f&&z.pk==f.pk));
+ return `<div class="fit"><div class="fh"><span class="grip" data-grip="${k}" title="ลากไปวางที่แท็บวันด้านบน">⠿</span><input type="text" class="fn" data-b="${b}.n" value="${esc(f.n)}" placeholder="ชื่อชุด เช่น ชุดเดินเล่น"><button class="x" data-f="fmv" data-i="${k}">↔ ย้าย</button><button class="x" data-f="fcp" data-i="${k}" title="คัดลอกไปวันอื่น">⧉</button><button class="x" data-f="fdel" data-i="${k}">×</button></div>
+ <div class="fi">${f.it.map(id=>{const c=CL().find(z=>z.id==id);if(!c)return"";const ph=(P["closet|"+id]||[])[0];return `<span class="fc">${ph?`<img src="${ph.s}" alt="" data-f="cz" data-i="${id}">`:"<i>👚</i>"}<b>${esc(c.n)}</b><button class="x" data-f="fitrm" data-i="${k}" data-j="${id}">×</button></span>`}).join("")}<button class="x" data-f="fpick" data-i="${k}">＋ จากตู้เสื้อผ้า</button></div>
+ <textarea rows="2" data-b="${b}.tx" placeholder="รายละเอียดชุด เช่น โค้ท เสื้อ กระโปรง รองเท้า ถุงมือ">${esc(f.tx)}</textarea>
+ <div class="wearp"><div class="sub" style="margin-top:6px">📷 รูปชุด${sh?" · รูปใช้ร่วมกับชุดที่คัดลอกไว้":""}</div>${strip(f.pk)}</div></div>`};
+function fitsBlock(d,t){return `<div class="card"><h2>👗 ชุดวันนี้ <span class="pill" style="margin-left:auto">อากาศ ${tmpS(d)}C</span></h2>
+ ${d.fits.length?d.fits.map((f,k)=>fitCard(d,k,t)).join(""):'<div class="sub">ยังไม่มีชุดในวันนี้ กด “＋ เพิ่มชุด” หรือหยิบจากตู้เสื้อผ้า</div>'}
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" data-f="fadd">＋ เพิ่มชุด</button><button class="x" data-f="closet">🧥 ตู้เสื้อผ้า (${CL().length})</button>${t.days.length>1?'<button class="x" data-f="fswap">⇄ สลับชุดกับวันอื่น</button>':""}</div>
+ <div class="sub" style="margin-top:8px">💡 กด “↔ ย้าย” หรือกดค้างที่ ⠿ แล้วลากไปวางบนแท็บวันด้านบนได้เลย · อุณหภูมิจะเปลี่ยนตามวันที่ย้ายไป · ปัดซ้าย–ขวาที่หน้าจอเพื่อเปลี่ยนวัน</div></div>`}
+function closetV(){const L=CL(),sh=cfil?L.filter(c=>c.cat==cfil):L;
+ return `<button class="back" data-f="cback">‹ กลับหน้าแพลน</button><div class="hero"><span class="vt">衣装</span><h1>ตู้เสื้อผ้า 🧥</h1><p>เก็บเสื้อผ้าไว้ใช้จัดชุดทุกทริป (ใช้ร่วมกันทุกทริปในสมุดนี้)</p></div>
+ <div class="card"><h2>＋ เพิ่มของเข้าตู้</h2><div class="two"><label class="fl"><span>ชื่อ</span><input type="text" id="cn" placeholder="เช่น โค้ทชมพูขน"></label><label class="fl"><span>หมวด</span><select id="cc">${CCAT.map(c=>`<option ${c==cfil?"selected":""}>${c}</option>`).join("")}</select></label></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn" style="text-align:center">📷 เลือกรูป (เพิ่มได้หลายรูป)<input type="file" accept="image/*" multiple hidden data-phg="new"></label><button class="x" data-f="cadd">เพิ่มโดยไม่มีรูป</button></div></div>
+ <div class="tabs"><button data-f="cfil" data-i="" class="${cfil?"":"on"}">ทั้งหมด (${L.length})</button>${CCAT.map(c=>`<button data-f="cfil" data-i="${c}" class="${cfil==c?"on":""}">${c} (${L.filter(x=>x.cat==c).length})</button>`).join("")}</div>
+ ${sh.length?`<div class="cgrid">${sh.map(c=>{const ph=(P["closet|"+c.id]||[])[0];return `<div class="ci"><div class="cp">${ph?`<img src="${ph.s}" alt="" data-f="cz" data-i="${c.id}">`:`<label class="cadd">📷<input type="file" accept="image/*" hidden data-phg="${c.id}"></label>`}</div><b data-f="crn" data-i="${c.id}">${esc(c.n)}</b><span class="sub">${esc(c.cat)}</span><button class="x" data-f="cdel" data-i="${c.id}">ลบ</button></div>`}).join("")}</div>`:'<div class="card"><div class="sub">ยังไม่มีของในหมวดนี้ ลองเพิ่มรูปเสื้อผ้าด้านบนได้เลย</div></div>'}`}
+function fitModal(){const t=T(),D=t.days,m=fm,d=D[di];let h="";
+ const dl=(act)=>`<div class="dl">${D.map((x,i)=>i==di?"":`<button class="dayb" data-f="${act}" data-i="${i}"><b>Day${i+1}</b> · ${esc(x.date)}<span>🌡 ${tmpS(x)}</span><em>${(x.fits||[]).length} ชุด</em></button>`).join("")}</div>`;
+ if(m.k=="mv"||m.k=="cp"){const f=d.fits[m.f];h=`<h3>${m.k=="mv"?"↔ ย้าย":"⧉ คัดลอก"} “${esc(f&&f.n||"ชุด")}” ไปวันที่…</h3><div class="sub">รูปและรายละเอียดติดไปด้วย · อุณหภูมิจะแสดงตามวันปลายทาง</div>${dl("go")}`}
+ else if(m.k=="swap")h=`<h3>⇄ สลับชุดของ Day${di+1} กับวัน…</h3><div class="sub">ชุดทั้งหมดของสองวันนี้จะสลับกัน (อุณหภูมิอยู่กับวันเดิม)</div>${dl("swapgo")}`;
+ else{const f=d.fits[m.f],L=CL(),sh=pickCat?L.filter(c=>c.cat==pickCat):L;h=`<h3>🧥 เลือกจากตู้เสื้อผ้า</h3><div class="tabs"><button data-f="pcat" data-i="" class="${pickCat?"":"on"}">ทั้งหมด</button>${CCAT.map(c=>`<button data-f="pcat" data-i="${c}" class="${pickCat==c?"on":""}">${c}</button>`).join("")}</div>
+  ${sh.length?`<div class="cgrid">${sh.map(c=>{const ph=(P["closet|"+c.id]||[])[0];return `<button class="ci pk ${f.it.includes(c.id)?"on":""}" data-f="ptog" data-i="${c.id}"><div class="cp">${ph?`<img src="${ph.s}" alt="">`:"<i>👚</i>"}</div><b>${esc(c.n)}</b></button>`}).join("")}</div>`:'<div class="sub">ตู้ยังว่างอยู่ ไปเพิ่มของที่ “ตู้เสื้อผ้า” ก่อนนะ</div>'}<button class="btn" data-f="fclose" style="margin-top:10px;width:100%">เสร็จ</button>`}
+ return `<div class="fmw" data-fo="1"><div class="fmb">${h}${m.k=="pick"?"":'<button class="x" data-f="fclose" style="margin-top:10px">ยกเลิก</button>'}</div></div>`}
+const fsay=m=>{toast(m);clearTimeout(fsay.t);fsay.t=setTimeout(()=>toast(""),2600)};
+document.addEventListener("click",e=>{if(fm&&e.target.dataset&&e.target.dataset.fo){fm=null;draw();return}
+ const b=e.target.closest?.("[data-f]");if(!b)return;const a=b.dataset.f,i=b.dataset.i,t=S.cur?T():null,d=t&&t.days[di];
+ if(a=="fadd"){const id=uid();d.fits.push({id,n:"",tx:"",pk:"fit-"+id,it:[]})}
+ else if(a=="fmv"||a=="fcp")fm={k:a=="fmv"?"mv":"cp",f:+i};
+ else if(a=="fswap")fm={k:"swap"};
+ else if(a=="fpick"){fm={k:"pick",f:+i};pickCat=""}
+ else if(a=="pcat")pickCat=i;
+ else if(a=="ptog"){const f=d.fits[fm.f],n=f.it.indexOf(i);if(n<0)f.it.push(i);else f.it.splice(n,1);b.classList.toggle("on",n<0);save();return}
+ else if(a=="fclose")fm=null;
+ else if(a=="go"){const f=d.fits[fm.f],to=t.days[+i];if(fm.k=="mv"){d.fits.splice(fm.f,1);to.fits.push(f)}else to.fits.push({...f,id:uid(),it:[...f.it]});const k=fm.k;fm=null;fsay((k=="mv"?"ย้าย":"คัดลอก")+"ไป Day"+(+i+1)+" แล้ว (อากาศวันนั้น "+tmpS(to)+"C)")}
+ else if(a=="swapgo"){const to=t.days[+i],x=d.fits;d.fits=to.fits;to.fits=x;fm=null;fsay("สลับชุด Day"+(di+1)+" ⇄ Day"+(+i+1)+" แล้ว")}
+ else if(a=="fdel"){const f=d.fits[+i];if(!confirm("ลบชุด “"+(f.n||"ไม่มีชื่อ")+"” ?"))return;d.fits.splice(+i,1);if(!t.days.some(x=>x.fits.some(z=>z.pk==f.pk))){dropKey(PK(f.pk));savePh()}}
+ else if(a=="fitrm"){const f=d.fits[+i];f.it=f.it.filter(x=>x!=b.dataset.j)}
+ else if(a=="closet"){view="closet";cfil="";scrollTo(0,0)}
+ else if(a=="cback"){view="plan";scrollTo(0,0)}
+ else if(a=="cfil")cfil=i;
+ else if(a=="cadd"){const n=($("#cn").value||"").trim(),c=$("#cc").value;CL().push({id:uid(),cat:c,n:n||c});$("#cn").value=""}
+ else if(a=="crn"){const c=CL().find(z=>z.id==i),v=prompt("ชื่อใหม่",c.n);if(v==null)return;c.n=v.trim()||c.n}
+ else if(a=="cdel"){const c=CL().find(z=>z.id==i);if(!confirm("ลบ “"+c.n+"” ออกจากตู้เสื้อผ้า? (ชุดที่เคยเลือกไว้จะไม่มีชิ้นนี้)"))return;S.closet=CL().filter(z=>z.id!=i);dropKey("closet|"+i);S.trips.forEach(tt=>tt.days.forEach(dd=>(dd.fits||[]).forEach(f=>f.it=f.it.filter(x=>x!=i))));savePh()}
+ else if(a=="cz"){const ph=(P["closet|"+i]||[])[0];if(ph){lbL=[ph.s];lbN=0}else return}
+ else return;
+ save();draw()});
+document.addEventListener("change",async e=>{const g=e.target.dataset&&e.target.dataset.phg;if(!g)return;const fs=[...e.target.files];e.target.value="";if(!fs.length)return;
+ if(g=="new"){const n=($("#cn")?.value||"").trim(),c=$("#cc")?.value||"อื่นๆ";for(let i=0;i<fs.length;i++){const it={id:uid(),cat:c,n:fs.length==1&&n?n:(n?n+" "+(i+1):c)};CL().push(it);save();await addPhotos("closet|"+it.id,[fs[i]],true)}}
+ else await addPhotos("closet|"+g,fs,true);save();draw()});
+// --- ลากชุดไปวางบนแท็บวัน ---
+document.addEventListener("pointerdown",e=>{const g=e.target.closest?.("[data-grip]");if(!g||view!="plan")return;e.preventDefault();const k=+g.dataset.grip,f=T().days[di].fits[k];if(!f)return;const gh=document.createElement("div");gh.className="ghost";gh.textContent="👗 "+(f.n||"ชุด");document.body.appendChild(gh);fdg={k,gh,over:-1,x:e.clientX,y:e.clientY};try{g.setPointerCapture(e.pointerId)}catch(x){}fdMove(e)});
+function fdMove(e){if(!fdg)return;fdg.gh.style.left=e.clientX+"px";fdg.gh.style.top=(e.clientY-34)+"px";const el=document.elementFromPoint(e.clientX,e.clientY),tb=el&&el.closest&&el.closest('button[data-a="day"]'),n=tb?+tb.dataset.x:-1;if(n!==fdg.over){document.querySelectorAll(".tabs button.drop").forEach(x=>x.classList.remove("drop"));if(tb&&n!=di)tb.classList.add("drop");fdg.over=n}
+ const bar=$("#dtabs");if(bar&&e.clientY<110){const r=bar.getBoundingClientRect();if(e.clientX>r.right-50)bar.scrollLeft+=14;else if(e.clientX<r.left+50)bar.scrollLeft-=14}}
+document.addEventListener("pointermove",fdMove);
+const fdEnd=e=>{if(!fdg)return;const o=fdg;fdg=null;o.gh.remove();document.querySelectorAll(".tabs button.drop").forEach(x=>x.classList.remove("drop"));const t=T(),d=t.days[di];if(o.over>=0&&o.over!=di&&t.days[o.over]&&e.type=="pointerup"){const f=d.fits.splice(o.k,1)[0];t.days[o.over].fits.push(f);save();draw();fsay("ย้ายไป Day"+(o.over+1)+" แล้ว (อากาศวันนั้น "+tmpS(t.days[o.over])+"C)")}};
+document.addEventListener("pointerup",fdEnd);document.addEventListener("pointercancel",fdEnd);
+// --- ปัดซ้าย/ขวาเพื่อเปลี่ยนวัน ---
+let sw=null;function goDay(n){const t=T(),to=di+n;if(to<0||to>=t.days.length)return;sortDay(t,di);di=to;save();draw();const a=$("#app");a.classList.remove("slL","slR");void a.offsetWidth;a.classList.add(n>0?"slL":"slR");scrollTo(0,0)}
+document.addEventListener("touchstart",e=>{if(view!="plan"||lbL.length||fm||edit||ed||fdg||e.touches.length>1){sw=null;return}if(e.target.closest("input,textarea,select,.strip,.tabs,.grip,.fmw,a"))return void(sw=null);const c=e.touches[0];sw={x:c.clientX,y:c.clientY}},{passive:true});
+document.addEventListener("touchend",e=>{if(!sw)return;const c=e.changedTouches[0],dx=c.clientX-sw.x,dy=c.clientY-sw.y;sw=null;if(Math.abs(dx)>70&&Math.abs(dy)<50&&Math.abs(dx)>Math.abs(dy)*2)goDay(dx<0?1:-1)});
+document.addEventListener("keydown",e=>{if(view!="plan"||lbL.length||fm||edit||ed||/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||""))return;if(e.key=="ArrowRight")goDay(1);else if(e.key=="ArrowLeft")goDay(-1)});
 // ===== ล็อกหน้าด้วยรหัส 4 หลัก =====
 const PINH="29ip8o9nsa1",hs=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36)},pinOK=p=>hs("tripbook:"+p)==PINH;
 let pin="",bad=0;const isOpen=()=>{try{return sessionStorage.getItem("tripOK")=="1"}catch(e){return false}};
