@@ -135,6 +135,12 @@ body.locked .app,body.locked nav{visibility:hidden}
 .flat{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-top:10px}.ft{position:relative;background:#fff;border:2.5px solid var(--pk);border-radius:20px;padding:6px;text-align:center}.ft .im{aspect-ratio:3/4;border-radius:14px;background:#fffaf6;display:grid;place-items:center;overflow:hidden;font-size:42px}.ft .im img{width:100%;height:100%;object-fit:contain;cursor:zoom-in}.ft .im i{font-style:normal}.ft small{display:block;margin-top:4px;font-size:13px;font-weight:700;line-height:1.2;word-break:break-word}
 .ft .og{position:absolute;left:10px;top:10px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;cursor:grab;touch-action:none;border:1.5px solid var(--pk)}.ft .x{position:absolute;right:8px;top:8px;width:28px;height:28px;padding:0;border-radius:50%;line-height:1}
 .flatE{border:2.5px dashed var(--pk);border-radius:20px;padding:22px 12px;text-align:center;color:#a88;margin-top:10px}.flatE.big{padding:60px 12px;font-size:16px}
+.npad{width:100%;box-sizing:border-box;border:2.5px solid var(--pk);border-radius:16px;padding:6px 12px;font:inherit;font-size:16px;line-height:28px;color:var(--ink);background:repeating-linear-gradient(#fffdf7 0 27px,#f7cddd 27px 28px);background-attachment:local;resize:vertical;min-height:140px}
+#cbtn{position:fixed;right:14px;bottom:96px;z-index:60;width:54px;height:54px;border-radius:50%;border:3px solid #fff;background:var(--dp);color:#fff;font-size:26px;display:none;place-items:center;box-shadow:0 4px 14px rgba(200,60,110,.4);cursor:pointer}
+#cwin{position:fixed;right:14px;bottom:96px;z-index:61;width:228px;background:#fff8fb;border:3px solid var(--pk);border-radius:22px;box-shadow:0 8px 28px rgba(150,40,90,.3);padding:8px 10px 12px;display:none;user-select:none;-webkit-user-select:none}
+#cwin .chd{display:flex;justify-content:space-between;align-items:center;font-weight:700;cursor:grab;touch-action:none;padding:4px 2px 6px}#cwin .chd button{border:0;background:var(--lv);border-radius:50%;width:28px;height:28px;font-size:18px;line-height:1}
+#chist{min-height:16px;text-align:right;font-size:12px;color:#a88}#cdisp{background:#fff;border:2px solid var(--pk);border-radius:12px;text-align:right;font-size:28px;font-weight:700;padding:4px 10px;margin-bottom:8px;overflow:hidden;white-space:nowrap}
+.cgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.cgrid button{box-sizing:border-box;width:100%;padding:0;height:44px;border:2px solid var(--pk);border-radius:14px;background:#fff;font:inherit;font-size:19px;font-weight:700;color:var(--ink);cursor:pointer;touch-action:manipulation}.cgrid .op{background:var(--pk)}.cgrid .fn{background:var(--lv)}.cgrid button:active{transform:scale(.94)}
 </style>
 </head>
 <body>
@@ -355,7 +361,7 @@ function edModal(){const p=(P[PK(ed[0])]||[])[ed[1]];if(!p)return"";const kk=esc
 function lists(kind,pre){const t=T(),L=t.lists[kind];let all=0,ok=0,h="";
  for(const g in L){h+=`<div class="card"><h2>${esc(g)}</h2>`;L[g].forEach((x,i)=>{all++;const k=pre+x;if(t.c[k])ok++;h+=`<div class="it"><div class="row"><input type="checkbox" data-k="${esc(k)}" ${t.c[k]?"checked":""}><span style="flex:1">${esc(x)}</span>${kind!="pack"?`<label class="plus" title="เพิ่มรูป">＋<input type="file" accept="image/*" multiple hidden data-ph="${esc("ph:"+k)}"></label>`:""}<button class="x" data-a="ldel" data-x="${kind}" data-y="${esc(g)}" data-z="${i}">×</button></div>${kind!="pack"?strip("ph:"+k,1):""}</div>`});
  h+=`<div class="add"><input type="text" placeholder="＋ เพิ่มรายการ"><button class="btn" data-a="ladd" data-x="${kind}" data-y="${esc(g)}">เพิ่ม</button></div></div>`}
- return `<div class="card"><b>ทำแล้ว ${ok}/${all}</b><div class="pg"><i style="width:${all?ok/all*100:0}%"></i></div></div>${h}<div class="card"><div class="add" style="margin:0"><input type="text" placeholder="＋ เพิ่มหมวดใหม่"><button class="btn" data-a="gadd" data-x="${kind}">เพิ่มหมวด</button></div></div>`}
+ return `${kind=="pack"?`<div class="card note"><h2>📝 กระดาษโน๊ต</h2><textarea class="npad" rows="7" data-b="note" placeholder="จดอะไรก็ได้ เช่น ของที่ต้องซื้อเพิ่ม ยาที่ต้องเอาไป เบอร์ฉุกเฉิน…">${esc(t.note||"")}</textarea></div>`:""}<div class="card"><b>ทำแล้ว ${ok}/${all}</b><div class="pg"><i style="width:${all?ok/all*100:0}%"></i></div></div>${h}<div class="card"><div class="add" style="margin:0"><input type="text" placeholder="＋ เพิ่มหมวดใหม่"><button class="btn" data-a="gadd" data-x="${kind}">เพิ่มหมวด</button></div></div>`}
 function flight(){const t=T(),f=(k,l,p,y)=>F("fl."+k,l,p,y);
  return `<button class="back" data-a="v" data-x="home">‹ กลับหน้าทริป</button>
  <div class="card"><h2>✈ การจองเที่ยวบิน</h2>${f("ref","หมายเลขการจอง","ABC123")}${f("app","จองผ่านแอป / เว็บ","AirAsia, Traveloka")}
@@ -674,6 +680,33 @@ function outfitV(){const t=T(),D=t.days;if(!D.length)return `<div class="card"><
   ${shown.length?`<div class="ogrid">${shown.map(itemTile).join("")}</div>`:`<div class="sub" style="margin:10px 0">${ofil?"ยังไม่มีรูปในหมวด “"+ofil+"”":"ตู้ยังว่างอยู่ เลือกหมวดแล้วเพิ่มรูปได้เลย"}</div>`}
   <div class="sub">👆 แตะรูปเพื่อใส่/เอาออก · ลาก ⠿ ไปวางบนแถบวันเพื่อย้าย · ตู้ใช้ร่วมกันทุกทริป</div></div></div></div>
  <div class="sub" style="text-align:center">ปัดซ้าย–ขวาที่ว่างๆ เพื่อเปลี่ยนวัน · อุณหภูมิผูกกับวัน</div>`}
+// ===== เครื่องคิดเลขลอย (หน้าจัดกระเป๋า) =====
+let cOpen=false,cA=null,cOp="",cCur="0",cFresh=true,cPos=null;try{cPos=JSON.parse(localStorage.getItem("calcPos")||"null")}catch(e){}
+const cNum=v=>{const r=+v.toFixed(10);return String(r)},cCalc=(a,o,b)=>o=="+"?a+b:o=="−"?a-b:o=="×"?a*b:o=="÷"?(b?a/b:NaN):b;
+function cKey(k){
+ if(/^[0-9]$/.test(k)){if(cFresh||cCur=="0"){cCur=k;cFresh=false}else if(cCur.length<14)cCur+=k}
+ else if(k=="."){if(cFresh){cCur="0.";cFresh=false}else if(!cCur.includes("."))cCur+="."}
+ else if(k=="C"){cA=null;cOp="";cCur="0";cFresh=true}
+ else if(k=="⌫"){if(!cFresh){cCur=cCur.length>1?cCur.slice(0,-1):"0"}}
+ else if(k=="±"){if(cCur!="0")cCur=cCur[0]=="-"?cCur.slice(1):"-"+cCur}
+ else if(k=="%"){cCur=cNum(parseFloat(cCur)/100);cFresh=true}
+ else if(k=="="){if(cOp&&cA!=null){const r=cCalc(cA,cOp,parseFloat(cCur));cCur=isNaN(r)||!isFinite(r)?"error":cNum(r);cA=null;cOp="";cFresh=true}}
+ else{if(cCur=="error")return;const v=parseFloat(cCur);if(cOp&&cA!=null&&!cFresh){const r=cCalc(cA,cOp,v);cA=isNaN(r)||!isFinite(r)?0:r;cCur=isNaN(r)||!isFinite(r)?"error":cNum(r)}else cA=v;cOp=k;cFresh=true}
+ const d=document.getElementById("cdisp");if(d){d.textContent=cCur;const h=document.getElementById("chist");if(h)h.textContent=cOp&&cA!=null?cNum(cA)+" "+cOp:""}}
+function calcSync(){let b=document.getElementById("cbtn"),w=document.getElementById("cwin");
+ if(!b){b=document.createElement("button");b.id="cbtn";b.textContent="🧮";b.title="เครื่องคิดเลข";b.onclick=()=>{cOpen=!cOpen;calcSync()};document.body.appendChild(b);
+  w=document.createElement("div");w.id="cwin";document.body.appendChild(w);
+  w.innerHTML=`<div class="chd" id="chd"><span>🧮 เครื่องคิดเลข</span><button id="cx" title="ปิด">×</button></div><div id="chist"></div><div id="cdisp">0</div><div class="cgrid">${["C","⌫","%","÷","7","8","9","×","4","5","6","−","1","2","3","+","±","0",".","="].map(k=>`<button data-ck="${k}" class="${/[÷×−+=]/.test(k)?"op":/[C⌫%±]/.test(k)?"fn":""}">${k}</button>`).join("")}</div>`;
+  w.addEventListener("click",e=>{const k=e.target.closest("[data-ck]");if(k)cKey(k.dataset.ck)});
+  document.getElementById("cx").onclick=()=>{cOpen=false;calcSync()};
+  const h=document.getElementById("chd");let o=null;
+  h.addEventListener("pointerdown",e=>{if(e.target.id=="cx")return;const r=w.getBoundingClientRect();o={dx:e.clientX-r.left,dy:e.clientY-r.top};h.setPointerCapture(e.pointerId)});
+  h.addEventListener("pointermove",e=>{if(!o)return;const x=Math.max(0,Math.min(innerWidth-w.offsetWidth,e.clientX-o.dx)),y=Math.max(0,Math.min(innerHeight-60,e.clientY-o.dy));w.style.left=x+"px";w.style.top=y+"px";w.style.right="auto";w.style.bottom="auto";cPos={x,y}});
+  const up=()=>{if(o&&cPos)try{localStorage.setItem("calcPos",JSON.stringify(cPos))}catch(e){}o=null};h.addEventListener("pointerup",up);h.addEventListener("pointercancel",up)}
+ const on=view=="pack"&&document.getElementById("nav").style.display!="none";
+ b.style.display=on&&!cOpen?"grid":"none";w.style.display=on&&cOpen?"block":"none";
+ if(cPos){w.style.left=Math.min(cPos.x,Math.max(0,innerWidth-230))+"px";w.style.top=Math.min(cPos.y,innerHeight-120)+"px";w.style.right="auto";w.style.bottom="auto"}}
+const draw0=draw;draw=function(){draw0.apply(this,arguments);calcSync()};
 // ===== ล็อกหน้าด้วยรหัส 4 หลัก =====
 const PINH="29ip8o9nsa1",hs=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36)},pinOK=p=>hs("tripbook:"+p)==PINH;
 let pin="",bad=0;const isOpen=()=>{try{return sessionStorage.getItem("tripOK")=="1"}catch(e){return false}};
