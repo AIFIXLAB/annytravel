@@ -359,7 +359,7 @@ function edModal(){const p=(P[PK(ed[0])]||[])[ed[1]];if(!p)return"";const kk=esc
  <label class="fl"><span>รายละเอียด / ความทรงจำ</span><textarea rows="4" data-desc="${kk}" placeholder="เล่าเรื่องในรูปนี้ได้ยาวๆ">${esc(p.d)}</textarea></label>
  <button class="btn" data-a="pedone">✓ เสร็จ</button></div></div>`}
 function lists(kind,pre){const t=T(),L=t.lists[kind];let all=0,ok=0,h="";
- for(const g in L){h+=`<div class="card"><h2>${esc(g)}</h2>`;L[g].forEach((x,i)=>{all++;const k=pre+x;if(t.c[k])ok++;h+=`<div class="it"><div class="row"><input type="checkbox" data-k="${esc(k)}" ${t.c[k]?"checked":""}><span style="flex:1">${esc(x)}</span>${kind!="pack"?`<label class="plus" title="เพิ่มรูป">＋<input type="file" accept="image/*" multiple hidden data-ph="${esc("ph:"+k)}"></label>`:""}<button class="x" data-a="ldel" data-x="${kind}" data-y="${esc(g)}" data-z="${i}">×</button></div>${kind!="pack"?strip("ph:"+k,1):""}</div>`});
+ for(const g in L){h+=`<div class="card"><h2>${esc(g)}<button class="x" data-a="gdel" data-x="${kind}" data-y="${esc(g)}" title="ลบหมวดนี้" style="margin-left:auto">×</button></h2>`;L[g].forEach((x,i)=>{all++;const k=pre+x;if(t.c[k])ok++;h+=`<div class="it"><div class="row"><input type="checkbox" data-k="${esc(k)}" ${t.c[k]?"checked":""}><span style="flex:1">${esc(x)}</span>${kind!="pack"?`<label class="plus" title="เพิ่มรูป">＋<input type="file" accept="image/*" multiple hidden data-ph="${esc("ph:"+k)}"></label>`:""}<button class="x" data-a="ldel" data-x="${kind}" data-y="${esc(g)}" data-z="${i}">×</button></div>${kind!="pack"?strip("ph:"+k,1):""}</div>`});
  h+=`<div class="add"><input type="text" placeholder="＋ เพิ่มรายการ"><button class="btn" data-a="ladd" data-x="${kind}" data-y="${esc(g)}">เพิ่ม</button></div></div>`}
  return `${kind=="pack"?`<div class="card note"><h2>📝 กระดาษโน๊ต</h2><textarea class="npad" rows="7" data-b="note" placeholder="จดอะไรก็ได้ เช่น ของที่ต้องซื้อเพิ่ม ยาที่ต้องเอาไป เบอร์ฉุกเฉิน…">${esc(t.note||"")}</textarea></div>`:""}<div class="card"><b>ทำแล้ว ${ok}/${all}</b><div class="pg"><i style="width:${all?ok/all*100:0}%"></i></div></div>${h}<div class="card"><div class="add" style="margin:0"><input type="text" placeholder="＋ เพิ่มหมวดใหม่"><button class="btn" data-a="gadd" data-x="${kind}">เพิ่มหมวด</button></div></div>`}
 function flight(){const t=T(),f=(k,l,p,y)=>F("fl."+k,l,p,y);
@@ -416,6 +416,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
  else if(a=="bagdel")t.fl.bags.splice(+x,1);
  else if(a=="ladd"){if(pv())t.lists[x][y].push(pv())}
  else if(a=="ldel"){const nm=t.lists[x][y][+z];dropKey(PK("ph:"+{pack:"p:",shop:"s:",food:"f:"}[x]+nm));savePh();t.lists[x][y].splice(+z,1)}
+ else if(a=="gdel"){const L=t.lists[x][y]||[];if(!confirm("ลบหมวด “"+y+"” ?"+(L.length?"\nรายการในหมวด "+L.length+" อย่างจะถูกลบไปด้วย":"")))return;L.forEach(nm=>dropKey(PK("ph:"+{pack:"p:",shop:"s:",food:"f:"}[x]+nm)));savePh();delete t.lists[x][y]}
  else if(a=="gadd"){const v=pv();if(v&&!t.lists[x][v])t.lists[x][v]=[]}
  else if(a=="xa"){const n=$("#xn").value.trim(),v=+$("#xy").value;if(!n||!v){alert("ใส่ชื่อรายการและจำนวนเงินก่อนนะ");return}t.x.push({n,y:v,pl:$("#xp").value.trim(),c:$("#xc").value,g:$("#xg").value,pay:$("#xpay").value,at:$("#xat").value||nowL()})}
  else if(a=="xdel")t.x.splice(+x,1);
