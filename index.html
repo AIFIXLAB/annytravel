@@ -681,8 +681,8 @@ function outfitV(){const t=T(),D=t.days;if(!D.length)return `<div class="card"><
   ${shown.length?`<div class="ogrid">${shown.map(itemTile).join("")}</div>`:`<div class="sub" style="margin:10px 0">${ofil?"ยังไม่มีรูปในหมวด “"+ofil+"”":"ตู้ยังว่างอยู่ เลือกหมวดแล้วเพิ่มรูปได้เลย"}</div>`}
   <div class="sub">👆 แตะรูปเพื่อใส่/เอาออก · ลาก ⠿ ไปวางบนแถบวันเพื่อย้าย · ตู้ใช้ร่วมกันทุกทริป</div></div></div></div>
  <div class="sub" style="text-align:center">ปัดซ้าย–ขวาที่ว่างๆ เพื่อเปลี่ยนวัน · อุณหภูมิผูกกับวัน</div>`}
-// ===== เครื่องคิดเลขลอย (หน้าจัดกระเป๋า) =====
-let cOpen=false,cA=null,cOp="",cCur="0",cFresh=true,cPos=null;try{cPos=JSON.parse(localStorage.getItem("calcPos")||"null")}catch(e){}
+// ===== เครื่องคิดเลขลอย (ทุกหน้า) =====
+let cOpen=(()=>{try{return !!localStorage.getItem("calcOpen")}catch(e){return false}})(),cA=null,cOp="",cCur="0",cFresh=true,cPos=null;try{cPos=JSON.parse(localStorage.getItem("calcPos")||"null")}catch(e){}
 const cNum=v=>{const r=+v.toFixed(10);return String(r)},cCalc=(a,o,b)=>o=="+"?a+b:o=="−"?a-b:o=="×"?a*b:o=="÷"?(b?a/b:NaN):b;
 function cKey(k){
  if(/^[0-9]$/.test(k)){if(cFresh||cCur=="0"){cCur=k;cFresh=false}else if(cCur.length<14)cCur+=k}
@@ -704,7 +704,7 @@ function calcSync(){let b=document.getElementById("cbtn"),w=document.getElementB
   h.addEventListener("pointerdown",e=>{if(e.target.id=="cx")return;const r=w.getBoundingClientRect();o={dx:e.clientX-r.left,dy:e.clientY-r.top};h.setPointerCapture(e.pointerId)});
   h.addEventListener("pointermove",e=>{if(!o)return;const x=Math.max(0,Math.min(innerWidth-w.offsetWidth,e.clientX-o.dx)),y=Math.max(0,Math.min(innerHeight-60,e.clientY-o.dy));w.style.left=x+"px";w.style.top=y+"px";w.style.right="auto";w.style.bottom="auto";cPos={x,y}});
   const up=()=>{if(o&&cPos)try{localStorage.setItem("calcPos",JSON.stringify(cPos))}catch(e){}o=null};h.addEventListener("pointerup",up);h.addEventListener("pointercancel",up)}
- const on=view=="pack"&&document.getElementById("nav").style.display!="none";
+ const on=document.getElementById("nav").style.display!="none";try{localStorage.setItem("calcOpen",cOpen?"1":"")}catch(e){}
  b.style.display=on&&!cOpen?"grid":"none";w.style.display=on&&cOpen?"block":"none";
  if(cPos){w.style.left=Math.min(cPos.x,Math.max(0,innerWidth-230))+"px";w.style.top=Math.min(cPos.y,innerHeight-120)+"px";w.style.right="auto";w.style.bottom="auto"}}
 const draw0=draw;draw=function(){draw0.apply(this,arguments);calcSync()};
